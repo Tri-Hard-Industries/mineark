@@ -64,7 +64,7 @@ public final class MobsClient implements ClientModInitializer {
                 MobsMod.MOD_ID, "textures/entity/dilo.png");
 
         private DiloRenderer(EntityRendererProvider.Context context) {
-            super(context, new DiloModel(context.bakeLayer(DILO_LAYER)), 0.55f);
+            super(context, new DiloModel(context.bakeLayer(DILO_LAYER)), 0.58f);
         }
 
         @Override
@@ -79,7 +79,7 @@ public final class MobsClient implements ClientModInitializer {
 
         @Override
         protected void scale(LivingEntityRenderState state, PoseStack poseStack) {
-            float scale = state.isBaby ? 0.55f : 1.0f;
+            float scale = state.isBaby ? 0.55f : 1.05f;
             poseStack.scale(scale, scale, scale);
         }
     }
