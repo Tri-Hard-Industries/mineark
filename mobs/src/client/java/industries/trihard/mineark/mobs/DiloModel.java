@@ -49,11 +49,11 @@ public final class DiloModel extends EntityModel<LivingEntityRenderState> {
 
         // Neck pivots at the shoulder and carries every head piece as a connected hierarchy.
         PartDefinition neck = body.addOrReplaceChild("neck",
-                CubeListBuilder.create().texOffs(60, 0).addBox(-2.5f, -8, -2, 5, 9, 5),
+                CubeListBuilder.create().texOffs(60, 0).addBox(-2.5f, -10, -2, 5, 11, 5),
                 PartPose.offsetAndRotation(0, -1, -5, 0.22f, 0, 0));
         PartDefinition head = neck.addOrReplaceChild("head",
                 CubeListBuilder.create().texOffs(90, 0).addBox(-2.7f, -4, -5, 5.4f, 4, 8),
-                PartPose.offset(0, -7, -1));
+                PartPose.offset(0, -9, -1));
         head.addOrReplaceChild("cheek_left",
                 CubeListBuilder.create().texOffs(90, 0).addBox(-2.8f, -2.8f, -3.6f, 1.2f, 2.4f, 2.8f),
                 PartPose.ZERO);
@@ -78,10 +78,10 @@ public final class DiloModel extends EntityModel<LivingEntityRenderState> {
         addEye(head, "left", true);
         addEye(head, "right", false);
         head.addOrReplaceChild("crest_left",
-                CubeListBuilder.create().texOffs(0, 40).addBox(-2.2f, -10, -2.8f, 1.6f, 4, 3),
+                CubeListBuilder.create().texOffs(0, 40).addBox(-2.2f, -9, -2.8f, 1.6f, 5, 3),
                 PartPose.ZERO);
         head.addOrReplaceChild("crest_right",
-                CubeListBuilder.create().texOffs(0, 40).addBox(0.6f, -10, -2.8f, 1.6f, 4, 3),
+                CubeListBuilder.create().texOffs(0, 40).addBox(0.6f, -9, -2.8f, 1.6f, 5, 3),
                 PartPose.ZERO);
         addTeeth(head);
 
@@ -98,7 +98,7 @@ public final class DiloModel extends EntityModel<LivingEntityRenderState> {
                 CubeListBuilder.create().texOffs(82, 20).addBox(-1.5f, -0.8f, 0, 3, 2, 8),
                 PartPose.offset(0, 0, 6));
         tailMiddle.addOrReplaceChild("tail_tip",
-                CubeListBuilder.create().texOffs(60, 31).addBox(-0.6f, -0.45f, 0, 1.2f, 0.9f, 22),
+                CubeListBuilder.create().texOffs(60, 31).addBox(-0.6f, -0.45f, 0, 1.2f, 0.9f, 20),
                 PartPose.offset(0, 0, 7));
 
         // Rotate complete legs from the hip. Shins and broad three-clawed feet are children of thighs.
@@ -160,13 +160,13 @@ public final class DiloModel extends EntityModel<LivingEntityRenderState> {
         float x = left ? -3.45f : 2.65f;
         float pupilX = left ? -3.68f : 3.38f;
         head.addOrReplaceChild(side + "_eye",
-                CubeListBuilder.create().texOffs(112, 40).addBox(x, -3.65f, -4.25f, 0.8f, 1.9f, 1.8f),
+                CubeListBuilder.create().texOffs(112, 40).addBox(x, -3.65f, -5.25f, 0.8f, 1.9f, 1.8f),
                 PartPose.ZERO);
         head.addOrReplaceChild(side + "_pupil",
-                CubeListBuilder.create().texOffs(118, 40).addBox(pupilX, -3.3f, -3.8f, 0.25f, 1.0f, 0.9f),
+                CubeListBuilder.create().texOffs(118, 40).addBox(pupilX, -3.3f, -5.08f, 0.25f, 1.0f, 0.9f),
                 PartPose.ZERO);
         head.addOrReplaceChild(side + "_eye_glint",
-                CubeListBuilder.create().texOffs(124, 40).addBox(pupilX, -3.12f, -3.68f, 0.28f, 0.25f, 0.25f),
+                CubeListBuilder.create().texOffs(124, 40).addBox(pupilX, -3.12f, -4.96f, 0.28f, 0.25f, 0.25f),
                 PartPose.ZERO);
     }
 
