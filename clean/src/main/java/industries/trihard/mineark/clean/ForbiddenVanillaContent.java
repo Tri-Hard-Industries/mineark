@@ -28,15 +28,15 @@ public final class ForbiddenVanillaContent {
     );
 
     private static final Set<String> MOB_ITEM_MARKERS = Set.of(
-            "armadillo_scute", "blaze_rod", "blaze_powder",
-            "breeze_rod", "carrot_on_a_stick", "cooked_cod", "cooked_salmon", "dragon_breath",
+            "armadillo_scute", "blaze_rod", "blaze_powder", "bone",
+            "breeze_rod", "carrot_on_a_stick", "cod", "cooked_cod", "cooked_salmon", "dragon_breath",
             "egg", "feather", "fermented_spider_eye", "ghast_tear", "glow_ink_sac", "ink_sac",
             "leather", "magma_cream", "nautilus_shell",
             "phantom_membrane", "pufferfish", "rabbit", "rabbit_foot", "rabbit_hide", "rotten_flesh",
-            "scute", "shulker_shell", "slime_ball", "spider_eye", "string", "tropical_fish",
+            "salmon", "scute", "shulker_shell", "slime_ball", "spider_eye", "string", "tropical_fish",
             "turtle_scute", "wind_charge", "wither_skeleton_skull", "ominous_bottle", "trial_key",
             "ominous_trial_key", "goat_horn", "honey_bottle", "honeycomb", "echo_shard", "heart_of_the_sea",
-            "saddle", "mace", "trident", "sulfur_cube_bucket"
+            "saddle", "mace", "trident", "sulfur_cube_bucket", "wolf_armor"
     );
 
     private static volatile Set<Block> disabledBlocks = Set.of();
@@ -110,7 +110,7 @@ public final class ForbiddenVanillaContent {
                 || isMobHeadOrSkull(path)
                 || isAdditionalForbiddenPath(path)
                 || MOB_ITEM_MARKERS.contains(path)
-                || isDisabledSpawnEgg(path)
+                || path.endsWith("_spawn_egg")
                 || path.endsWith("_harness")
                 || path.endsWith("_horse_armor")
                 || path.endsWith("_nautilus_armor")
@@ -144,13 +144,7 @@ public final class ForbiddenVanillaContent {
 
     public static boolean isVanillaSpawnEgg(Item item) {
         var id = BuiltInRegistries.ITEM.getKey(item);
-        return id.getNamespace().equals("minecraft") && isDisabledSpawnEgg(id.getPath());
-    }
-
-    private static boolean isDisabledSpawnEgg(String path) {
-        return path.endsWith("_spawn_egg")
-                && !path.equals("cat_spawn_egg")
-                && !path.equals("wolf_spawn_egg");
+        return id.getNamespace().equals("minecraft") && id.getPath().endsWith("_spawn_egg");
     }
 
     public static void removeDisabledBlocksFromChunk(ChunkAccess chunk) {

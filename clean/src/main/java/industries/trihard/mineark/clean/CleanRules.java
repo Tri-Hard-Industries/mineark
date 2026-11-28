@@ -15,10 +15,6 @@ public final class CleanRules {
             return false;
         }
 
-        if (id.getPath().equals("cat") || id.getPath().equals("wolf")) {
-            return false;
-        }
-
         return entity instanceof LivingEntity && !(entity instanceof Player)
                 || id.getPath().equals("iron_golem")
                 || id.getPath().equals("copper_golem");
