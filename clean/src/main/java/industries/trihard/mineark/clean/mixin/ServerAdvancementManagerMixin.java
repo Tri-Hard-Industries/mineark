@@ -16,7 +16,7 @@ public abstract class ServerAdvancementManagerMixin {
     @Shadow @Final private AdvancementTree tree;
 
     @Inject(method = "<init>", at = @At("RETURN"), remap = false)
-    private void mineark$clearAdvancements(CallbackInfo callback) {
+    private void mineark$clearAdvancementTree(CallbackInfo callback) {
         tree.clear();
     }
 
@@ -24,5 +24,4 @@ public abstract class ServerAdvancementManagerMixin {
     private void mineark$hideAdvancements(CallbackInfoReturnable<java.util.Collection<AdvancementHolder>> callback) {
         callback.setReturnValue(java.util.List.of());
     }
-
 }

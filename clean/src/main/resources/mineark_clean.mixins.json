@@ -12,7 +12,6 @@
     "BlockItemMixin",
     "SpawnEggItemMixin",
     "LevelChunkSectionMixin",
-    "PersistentEntitySectionManagerMixin",
     "ServerAdvancementManagerMixin",
     "PlayerAdvancementsMixin"
   ],
