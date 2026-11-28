@@ -12,9 +12,9 @@
     "BlockItemMixin",
     "SpawnEggItemMixin",
     "LevelChunkSectionMixin",
-    "EntityTypeMixin",
     "PersistentEntitySectionManagerMixin",
-    "ServerAdvancementManagerMixin"
+    "ServerAdvancementManagerMixin",
+    "PlayerAdvancementsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
