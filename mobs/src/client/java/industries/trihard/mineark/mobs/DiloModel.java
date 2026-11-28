@@ -30,7 +30,7 @@ public final class DiloModel extends EntityModel<LivingEntityRenderState> {
 
         // All torso parts live under one animated body pivot, high enough to leave room for legs.
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create(),
-                PartPose.offset(0, 8, 7));
+                PartPose.offset(0, 12, 7));
         body.addOrReplaceChild("ribcage",
                 CubeListBuilder.create().texOffs(0, 0).addBox(-4.5f, -3, -7, 9, 6, 15),
                 PartPose.ZERO);
@@ -78,20 +78,16 @@ public final class DiloModel extends EntityModel<LivingEntityRenderState> {
         addEye(head, "left", true);
         addEye(head, "right", false);
         head.addOrReplaceChild("crest_left",
-                CubeListBuilder.create().texOffs(0, 40).addBox(-2.2f, -6, -2.8f, 1.6f, 3, 3),
+                CubeListBuilder.create().texOffs(0, 40).addBox(-2.2f, -10, -2.8f, 1.6f, 4, 3),
                 PartPose.ZERO);
         head.addOrReplaceChild("crest_right",
-                CubeListBuilder.create().texOffs(0, 40).addBox(0.6f, -6, -2.8f, 1.6f, 3, 3),
+                CubeListBuilder.create().texOffs(0, 40).addBox(0.6f, -10, -2.8f, 1.6f, 4, 3),
                 PartPose.ZERO);
         addTeeth(head);
 
-        // Orange neck frill is attached to the shoulder joint, so it cannot drift away from the head.
-        addFrillBlade(neck, "frill_left_upper", true, -5.5f, -0.8f, 0.48f);
-        addFrillBlade(neck, "frill_left_mid", true, -4.8f, -0.2f, 0.22f);
-        addFrillBlade(neck, "frill_left_low", true, -3.8f, 0.4f, -0.12f);
-        addFrillBlade(neck, "frill_right_upper", false, -5.5f, -0.8f, -0.48f);
-        addFrillBlade(neck, "frill_right_mid", false, -4.8f, -0.2f, -0.22f);
-        addFrillBlade(neck, "frill_right_low", false, -3.8f, 0.4f, 0.12f);
+        // Folded fan is a single upright, stepped shape rather than stacked horizontal collar strips.
+        addFrillBlade(neck, "frill_left", true, -4.5f, 0.2f, -0.08f);
+        addFrillBlade(neck, "frill_right", false, -4.5f, 0.2f, 0.08f);
 
         // Tail pivots at the pelvis and has two connected, progressively smaller sections.
         PartDefinition tail = body.addOrReplaceChild("tail",
@@ -102,7 +98,7 @@ public final class DiloModel extends EntityModel<LivingEntityRenderState> {
                 CubeListBuilder.create().texOffs(82, 20).addBox(-1.5f, -0.8f, 0, 3, 2, 8),
                 PartPose.offset(0, 0, 6));
         tailMiddle.addOrReplaceChild("tail_tip",
-                CubeListBuilder.create().texOffs(60, 31).addBox(-0.75f, -0.5f, 0, 1.5f, 1.2f, 7),
+                CubeListBuilder.create().texOffs(60, 31).addBox(-0.6f, -0.45f, 0, 1.2f, 0.9f, 22),
                 PartPose.offset(0, 0, 7));
 
         // Rotate complete legs from the hip. Shins and broad three-clawed feet are children of thighs.
@@ -161,23 +157,28 @@ public final class DiloModel extends EntityModel<LivingEntityRenderState> {
     }
 
     private static void addEye(PartDefinition head, String side, boolean left) {
-        float x = left ? -3.15f : 2.65f;
-        float pupilX = left ? -3.32f : 3.12f;
+        float x = left ? -3.45f : 2.65f;
+        float pupilX = left ? -3.68f : 3.38f;
         head.addOrReplaceChild(side + "_eye",
-                CubeListBuilder.create().texOffs(112, 40).addBox(x, -3.45f, -4.1f, 0.5f, 1.5f, 1.5f),
+                CubeListBuilder.create().texOffs(112, 40).addBox(x, -3.65f, -4.25f, 0.8f, 1.9f, 1.8f),
                 PartPose.ZERO);
         head.addOrReplaceChild(side + "_pupil",
-                CubeListBuilder.create().texOffs(118, 40).addBox(pupilX, -3.2f, -3.75f, 0.18f, 0.75f, 0.75f),
+                CubeListBuilder.create().texOffs(118, 40).addBox(pupilX, -3.3f, -3.8f, 0.25f, 1.0f, 0.9f),
                 PartPose.ZERO);
         head.addOrReplaceChild(side + "_eye_glint",
-                CubeListBuilder.create().texOffs(124, 40).addBox(pupilX, -3.05f, -3.62f, 0.2f, 0.22f, 0.22f),
+                CubeListBuilder.create().texOffs(124, 40).addBox(pupilX, -3.12f, -3.68f, 0.28f, 0.25f, 0.25f),
                 PartPose.ZERO);
     }
 
     private static void addFrillBlade(PartDefinition neck, String name, boolean left,
                                       float y, float z, float rotation) {
-        neck.addOrReplaceChild(name,
-                CubeListBuilder.create().texOffs(0, 40).addBox(left ? -8 : 0, -1, -1.5f, 8, 2, 3),
+        float innerX = left ? -7 : 0;
+        float outerX = left ? -12 : 7;
+        neck.addOrReplaceChild(name + "_inner",
+                CubeListBuilder.create().texOffs(0, 40).addBox(innerX, -5, -0.75f, 7, 10, 1.5f),
+                PartPose.offsetAndRotation(0, y, z, rotation, 0, 0));
+        neck.addOrReplaceChild(name + "_outer",
+                CubeListBuilder.create().texOffs(24, 40).addBox(outerX, -3.5f, 0.75f, 5, 7, 1.5f),
                 PartPose.offsetAndRotation(0, y, z, rotation, 0, 0));
     }
 
