@@ -10,8 +10,13 @@ public final class CleanRules {
     }
 
     public static boolean isVanillaMob(Entity entity) {
-        return entity instanceof LivingEntity
-                && !(entity instanceof Player)
-                && BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getNamespace().equals("minecraft");
+        var id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+        if (!id.getNamespace().equals("minecraft")) {
+            return false;
+        }
+
+        return entity instanceof LivingEntity && !(entity instanceof Player)
+                || id.getPath().equals("iron_golem")
+                || id.getPath().equals("copper_golem");
     }
 }

@@ -123,14 +123,17 @@ public final class ForbiddenVanillaContent {
                 || path.equals("turtle_helmet") || path.equals("turtle_shell")
                 || path.equals("resin_clump") || path.startsWith("resin_brick")
                 || path.equals("resin_bricks") || path.equals("chiseled_resin_bricks")
-                || path.startsWith("copper_golem");
+                || path.startsWith("copper_golem") || path.startsWith("copper_golem_statue");
     }
 
     private static boolean isMobHeadOrSkull(String path) {
         return path.equals("player_head") || path.equals("player_wall_head")
+                || path.equals("zombie_head") || path.equals("zombie_wall_head")
                 || path.equals("piglin_head") || path.equals("piglin_wall_head")
                 || path.endsWith("_head") && (path.contains("skeleton") || path.equals("creeper_head")
                 || path.equals("dragon_head"))
+                || path.endsWith("_wall_head") && (path.contains("skeleton") || path.equals("creeper_wall_head")
+                || path.equals("dragon_wall_head"))
                 || path.endsWith("_skull") && (path.contains("skeleton") || path.contains("wither"));
     }
 
