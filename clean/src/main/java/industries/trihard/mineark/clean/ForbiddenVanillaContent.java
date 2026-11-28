@@ -23,7 +23,7 @@ public final class ForbiddenVanillaContent {
 
     private static final Set<String> MOB_BLOCKS = Set.of(
             "bee_nest", "beehive", "bone_block", "frogspawn", "honey_block", "honeycomb_block",
-            "sculk_catalyst", "sculk_sensor", "sculk_shrieker", "slime_block", "sniffer_egg", "spawner",
+            "calibrated_sculk_sensor", "creaking_heart", "sculk", "sculk_catalyst", "sculk_sensor", "sculk_shrieker", "sculk_vein", "slime_block", "sniffer_egg", "spawner",
             "trial_spawner", "ominous_spawner", "monster_spawner", "turtle_egg", "wither_rose"
     );
 
@@ -103,7 +103,14 @@ public final class ForbiddenVanillaContent {
                 || isMobBlockPath(path)
                 || isMobHeadOrSkull(path)
                 || MOB_ITEM_MARKERS.contains(path)
-                || path.endsWith("_spawn_egg"));
+                || path.endsWith("_spawn_egg")
+                || isMobBucket(path));
+    }
+
+    private static boolean isMobBucket(String path) {
+        return path.equals("axolotl_bucket") || path.equals("cod_bucket")
+                || path.equals("pufferfish_bucket") || path.equals("salmon_bucket")
+                || path.equals("tadpole_bucket") || path.equals("tropical_fish_bucket");
     }
 
     private static boolean isMobHeadOrSkull(String path) {
