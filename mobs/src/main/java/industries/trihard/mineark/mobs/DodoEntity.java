@@ -10,11 +10,21 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class DodoEntity extends Chicken {
     public DodoEntity(EntityType<? extends Chicken> type, Level level) {
         super(type, level);
+    }
+
+    @Override
+    public EntityDimensions getDefaultDimensions(Pose pose) {
+        // Match the model's full body and long bill so collision and culling bounds fit it.
+        return isBaby()
+                ? EntityDimensions.scalable(0.88f, 0.90f)
+                : EntityDimensions.scalable(1.60f, 1.63f);
     }
 
     // Dodos keep the chicken AI and egg/breeding mechanics, but use larger
@@ -37,6 +47,16 @@ public final class DodoEntity extends Chicken {
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
         playSound(SoundEvents.PIG_STEP.value(), 0.15f, 0.8f);
+    }
+
+    @Override
+    public void playSound(SoundEvent sound, float volume, float pitch) {
+        // Chicken's inherited egg-laying routine plays this directly. Keep its egg mechanics,
+        // but replace the last chicken-specific sound with the Dodo call used elsewhere.
+        if (sound == SoundEvents.CHICKEN_EGG) {
+            sound = SoundEvents.PARROT_AMBIENT;
+        }
+        super.playSound(sound, volume, pitch);
     }
 
     @Override

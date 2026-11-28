@@ -33,7 +33,7 @@ public final class MobsMod implements ModInitializer {
                 BuiltInRegistries.ENTITY_TYPE,
                 dodoKey,
                 EntityType.Builder.of(DodoEntity::new, MobCategory.CREATURE)
-                        .sized(0.75f, 1.1f)
+                        .sized(1.6f, 1.63f)
                         .build(dodoKey)
         );
 
