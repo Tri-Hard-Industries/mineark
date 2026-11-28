@@ -178,10 +178,19 @@ public final class DiloModel extends EntityModel<LivingEntityRenderState> {
 
     private static void addFrillPanel(PartDefinition neck, String name, float x, float y, float z,
                                       float width, float height, float depth, boolean outer) {
+        final float scale = 0.6f;
+        final float centerY = -4.5f;
+        float scaledWidth = width * scale;
+        float scaledHeight = height * scale;
+        float scaledDepth = depth * scale;
+        float scaledX = x * scale;
+        float scaledY = centerY + (y - centerY) * scale;
+        float scaledZ = z * scale;
         neck.addOrReplaceChild(name,
                 CubeListBuilder.create().texOffs(outer ? 24 : 0, 34)
-                        .addBox(x, -height / 2, -depth / 2, width, height, depth),
-                PartPose.offset(0, y, z + depth / 2));
+                        .addBox(scaledX, -scaledHeight / 2, -scaledDepth / 2,
+                                scaledWidth, scaledHeight, scaledDepth),
+                PartPose.offset(0, scaledY, scaledZ + scaledDepth / 2));
     }
 
     public DiloModel(ModelPart root) {
