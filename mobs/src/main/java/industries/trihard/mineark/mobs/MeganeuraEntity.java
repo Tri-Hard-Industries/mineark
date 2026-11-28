@@ -65,14 +65,26 @@ public final class MeganeuraEntity extends Bee {
 
     private final class HoverGoal extends Goal {
         private int pause;
+        private Vec3 hoverPoint;
         HoverGoal() { setFlags(EnumSet.of(Flag.MOVE)); }
         public boolean canUse() { return getTarget() == null; }
+        @Override
+        public boolean requiresUpdateEveryTick() { return true; }
+
         public void tick() {
-            if (pause-- > 0) return;
+            if (pause-- > 0 && hoverPoint != null) {
+                getMoveControl().setWantedPosition(hoverPoint.x, hoverPoint.y, hoverPoint.z, 1.2);
+                return;
+            }
             var random = getRandom();
             double x = getX() + random.nextDouble() * 8 - 4;
             double z = getZ() + random.nextDouble() * 8 - 4;
             double y = getY() + (onGround() ? 1.8 : random.nextDouble() * 2 - 1);
+            if (!level().noCollision(MeganeuraEntity.this, getBoundingBox().move(x - getX(), y - getY(), z - getZ()))) {
+                hoverPoint = position();
+                return;
+            }
+            hoverPoint = new Vec3(x, y, z);
             getMoveControl().setWantedPosition(x, y, z, 1.2);
             pause = 5 + random.nextInt(9);
         }
@@ -97,6 +109,8 @@ public final class MeganeuraEntity extends Bee {
         }
 
         @Override
+        public boolean requiresUpdateEveryTick() { return true; }
+
         public void tick() {
             var target = getTarget();
             if (target == null) return;

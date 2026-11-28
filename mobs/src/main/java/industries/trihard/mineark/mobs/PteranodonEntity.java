@@ -16,6 +16,7 @@ import net.minecraft.world.phys.Vec3;
 /** Tameable, saddle-ridden Pteranodon prototype using horse inventory and rider controls. */
 public final class PteranodonEntity extends Horse {
     private int flightTicks;
+    private float flightHeading;
 
     public PteranodonEntity(EntityType<? extends Horse> type, Level level) {
         super(type, level);
@@ -94,6 +95,8 @@ public final class PteranodonEntity extends Horse {
     public boolean hurtServer(ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float amount) {
         boolean hurt = super.hurtServer(level, source, amount);
         if (hurt && !isVehicle()) {
+            flightHeading = source.getEntity() == null ? getYRot() : (float) Math.toDegrees(
+                    Math.atan2(source.getEntity().getX() - getX(), getZ() - source.getEntity().getZ()));
             flightTicks = 100;
             setNoGravity(true);
             setDeltaMovement(getDeltaMovement().add(0, 0.38, 0));
@@ -107,39 +110,63 @@ public final class PteranodonEntity extends Horse {
         if (level().isClientSide()) return;
         boolean mountedAndSaddled = isVehicle() && getItemBySlot(net.minecraft.world.entity.EquipmentSlot.SADDLE).is(Items.SADDLE);
         if (mountedAndSaddled) {
-            setNoGravity(true);
-        } else if (flightTicks > 0) {
-            flightTicks--;
-            setNoGravity(true);
-            getNavigation().stop();
-            if (horizontalCollision) setYRot(getYRot() + 55);
-            double heading = Math.toRadians(getYRot());
-            double climb = flightTicks > 65 ? 0.18 : flightTicks > 25 ? 0.01 : -0.15;
-            Vec3 cruise = new Vec3(-Math.sin(heading) * 0.38, climb, Math.cos(heading) * 0.38);
-            setDeltaMovement(getDeltaMovement().lerp(cruise, 0.28));
-            fallDistance = 0;
-        } else if (!isVehicle() && onGround() && getRandom().nextInt(900) == 0) {
-            // Brief, self-directed glides end in a natural landing when gravity resumes.
-            flightTicks = 80;
-            setNoGravity(true);
-            double angle = getRandom().nextDouble() * Math.PI * 2;
-            setDeltaMovement(Math.cos(angle) * 0.22, 0.24, Math.sin(angle) * 0.22);
-        } else {
-            setNoGravity(false);
+            flightTicks = 0;
+            return;
         }
+        if (isVehicle() || isInWater()) {
+            flightTicks = 0;
+            setNoGravity(false);
+            return;
+        }
+        if (onGround() && flightTicks == 0 && getRandom().nextInt(900) == 0) {
+            flightHeading = getYRot();
+            flightTicks = 95;
+        }
+        if (flightTicks == 0 && (onGround() || !isNoGravity())) {
+            setNoGravity(false);
+            return;
+        }
+
+        // Continue a descending glide until the feet actually touch terrain.
+        getNavigation().stop();
+        double climb = flightTicks > 68 ? 0.18 : flightTicks > 28 ? 0 : -0.14;
+        if (flightTicks > 0) flightTicks--;
+        if (onGround() && climb < 0) {
+            flightTicks = 0;
+            setNoGravity(false);
+            return;
+        }
+        double heading = Math.toRadians(flightHeading);
+        double dx = -Math.sin(heading);
+        double dz = Math.cos(heading);
+        if (!level().noCollision(this, getBoundingBox().move(dx * 1.4, 0, dz * 1.4))) {
+            flightHeading += 12;
+            climb = 0.16;
+        }
+        if (climb > 0 && !level().noCollision(this, getBoundingBox().move(0, 0.5, 0))) climb = 0;
+        setYRot(flightHeading);
+        yBodyRot = flightHeading;
+        setNoGravity(true);
+        setDeltaMovement(getDeltaMovement().lerp(new Vec3(dx * 0.38, climb, dz * 0.38), 0.32));
+        fallDistance = 0;
     }
 
     @Override
     protected void tickRidden(Player rider, Vec3 input) {
         super.tickRidden(rider, input);
-        if (getItemBySlot(net.minecraft.world.entity.EquipmentSlot.SADDLE).is(Items.SADDLE)) {
-            setNoGravity(true);
-            Vec3 look = rider.getLookAngle();
-            Vec3 velocity = getDeltaMovement();
-            double lift = look.y * Math.max(0, input.z) * 0.22;
-            fallDistance = 0;
-            setDeltaMovement(velocity.x, Math.max(-0.35, Math.min(0.35, lift)), velocity.z);
+        if (!isLocalInstanceAuthoritative()) return;
+        Vec3 look = rider.getLookAngle();
+        double forward = Math.max(0, rider.zza);
+        boolean launching = forward > 0 && look.y > 0.18;
+        if (onGround() && !launching) {
+            setNoGravity(false);
+            return;
         }
+        setNoGravity(true);
+        fallDistance = 0;
+        double lift = forward > 0 ? look.y * forward * 0.38 : -0.085;
+        Vec3 target = new Vec3(look.x * forward * 0.54, lift, look.z * forward * 0.54);
+        setDeltaMovement(getDeltaMovement().lerp(target, 0.34));
     }
 
     @Override

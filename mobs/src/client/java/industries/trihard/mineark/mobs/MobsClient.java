@@ -137,7 +137,6 @@ public final class MobsClient implements ClientModInitializer {
                 case PARASAUROLOPHUS -> state.isBaby ? 0.45f : 1.0f;
                 case PTERANODON -> state.isBaby ? 0.5f : 1.0f;
             };
-            poseStack.translate(0, (1.0f - scale) * 1.5f, 0);
             poseStack.scale(scale, scale, scale);
         }
     }

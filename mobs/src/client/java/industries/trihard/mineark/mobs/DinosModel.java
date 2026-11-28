@@ -9,6 +9,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 /** Pixel-scale prototype models for the three species from the design brief. */
 public final class DinosModel extends EntityModel<LivingEntityRenderState> {
@@ -17,6 +18,7 @@ public final class DinosModel extends EntityModel<LivingEntityRenderState> {
     static final class State extends LivingEntityRenderState { boolean grounded; }
 
     private final Kind kind;
+    private final ModelPart body;
     private final ModelPart leftLeg;
     private final ModelPart rightLeg;
     private final ModelPart leftWing;
@@ -25,126 +27,180 @@ public final class DinosModel extends EntityModel<LivingEntityRenderState> {
     public static LayerDefinition meganeuraLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
-        root.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 0)
-                        .addBox(-3, -2, -4, 6, 4, 8), PartPose.offset(0, 12, 0));
-        root.addOrReplaceChild("abdomen", CubeListBuilder.create().texOffs(0, 14)
-                        .addBox(-1.5f, -1.5f, 0, 3, 3, 17), PartPose.offset(0, 12, 3));
-        root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(28, 0)
-                        .addBox(-2.5f, -2.5f, -4, 5, 5, 5), PartPose.offset(0, 11, -4));
-        root.addOrReplaceChild("eyes", CubeListBuilder.create().texOffs(52, 0)
-                        .addBox(-3, -1.5f, -7.8f, 6, 2, 1), PartPose.offset(0, 11, 0));
-        PartDefinition leftWing = root.addOrReplaceChild("left_wing", CubeListBuilder.create().texOffs(0, 26)
-                        .addBox(-15, 0, -3, 15, 0.3f, 3), PartPose.offset(-2, 9, -1));
-        leftWing.addOrReplaceChild("left_wing_tip", CubeListBuilder.create().texOffs(40, 26)
-                        .addBox(-13, 0, 0, 13, 0.25f, 4), PartPose.offsetAndRotation(0, 0, 3, 0, 0.23f, 0));
-        PartDefinition rightWing = root.addOrReplaceChild("right_wing", CubeListBuilder.create().texOffs(0, 40)
-                        .addBox(0, 0, -3, 15, 0.3f, 3), PartPose.offset(2, 9, -1));
-        rightWing.addOrReplaceChild("right_wing_tip", CubeListBuilder.create().texOffs(40, 40)
-                        .addBox(0, 0, 0, 13, 0.25f, 4), PartPose.offsetAndRotation(0, 0, 3, 0, -0.23f, 0));
-        for (int i = 0; i < 3; i++) {
-            float z = -1 + i * 2.2f;
-            root.addOrReplaceChild("left_leg_" + i, CubeListBuilder.create().texOffs(64, 0)
-                            .addBox(-0.5f, 0, -0.5f, 1, 3, 1), PartPose.offset(-2.2f, 13, z));
-            root.addOrReplaceChild("right_leg_" + i, CubeListBuilder.create().texOffs(64, 0)
-                            .addBox(-0.5f, 0, -0.5f, 1, 3, 1), PartPose.offset(2.2f, 13, z));
-        }
-        return LayerDefinition.create(mesh, 128, 64);
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-2, 15, -4, 4, 4, 7)
+                .texOffs(24, 0).addBox(-2, 15, -7, 4, 3, 4)
+                .texOffs(42, 0).addBox(-3.5f, 14.5f, -7, 2.5f, 3, 3)
+                .texOffs(55, 0).addBox(-2.1f, 18, -3, 1, 3, 1)
+                .texOffs(55, 0).addBox(-2.1f, 18, -1, 1, 3, 1)
+                .texOffs(55, 0).addBox(-2.1f, 18, 1, 1, 3, 1)
+                .texOffs(42, 0).addBox(1, 14.5f, -7, 2.5f, 3, 3)
+                .texOffs(55, 0).addBox(1.1f, 18, -3, 1, 3, 1)
+                .texOffs(55, 0).addBox(1.1f, 18, -1, 1, 3, 1)
+                .texOffs(55, 0).addBox(1.1f, 18, 1, 1, 3, 1)
+                .texOffs(61, 0).addBox(-1.5f, 16, 2, 3, 2, 2)
+                .texOffs(73, 0).addBox(-1.5f, 16, 4, 3, 2, 2)
+                .texOffs(73, 0).addBox(-1.5f, 16, 6, 3, 2, 2)
+                .texOffs(61, 0).addBox(-1.5f, 16, 8, 3, 2, 2)
+                .texOffs(85, 0).addBox(-1, 16, 10, 2, 2, 2)
+                .texOffs(85, 0).addBox(-1, 16, 12, 2, 2, 2)
+                .texOffs(95, 0).addBox(-1, 16, 14, 2, 2, 2), PartPose.offset(0, 0, 0));
+        body.addOrReplaceChild("left_wing", CubeListBuilder.create()
+                .texOffs(105, 0).addBox(-4, 0, 0, 4, 0.5f, 2)
+                .texOffs(119, 0).addBox(-10, 0, -1, 6, 0.5f, 3)
+                .texOffs(105, 0).addBox(-14, 0, -2, 4, 0.5f, 2)
+                .texOffs(139, 0).addBox(-16, 0, -2, 2, 0.5f, 1), PartPose.offset(-1.8f, 15.5f, -3));
+        body.addOrReplaceChild("left_hindwing", CubeListBuilder.create()
+                .texOffs(105, 0).addBox(-4, 0, 0, 4, 0.5f, 2)
+                .texOffs(119, 0).addBox(-10, 0, 1, 6, 0.5f, 3)
+                .texOffs(105, 0).addBox(-14, 0, 2, 4, 0.5f, 2)
+                .texOffs(139, 0).addBox(-16, 0, 3, 2, 0.5f, 1), PartPose.offset(-1.8f, 15.5f, 0));
+        body.addOrReplaceChild("right_wing", CubeListBuilder.create()
+                .texOffs(105, 0).addBox(0, 0, 0, 4, 0.5f, 2)
+                .texOffs(119, 0).addBox(4, 0, -1, 6, 0.5f, 3)
+                .texOffs(105, 0).addBox(10, 0, -2, 4, 0.5f, 2)
+                .texOffs(139, 0).addBox(14, 0, -2, 2, 0.5f, 1), PartPose.offset(1.8f, 15.5f, -3));
+        body.addOrReplaceChild("right_hindwing", CubeListBuilder.create()
+                .texOffs(105, 0).addBox(0, 0, 0, 4, 0.5f, 2)
+                .texOffs(119, 0).addBox(4, 0, 1, 6, 0.5f, 3)
+                .texOffs(105, 0).addBox(10, 0, 2, 4, 0.5f, 2)
+                .texOffs(139, 0).addBox(14, 0, 3, 2, 0.5f, 1), PartPose.offset(1.8f, 15.5f, 0));
+        return LayerDefinition.create(mesh, 256, 256);
     }
 
     public static LayerDefinition parasaurolophusLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
-        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0, 3, 0));
-        body.addOrReplaceChild("torso", CubeListBuilder.create().texOffs(0, 0)
-                .addBox(-12, -12, -14, 24, 20, 31), PartPose.ZERO);
-        body.addOrReplaceChild("belly", CubeListBuilder.create().texOffs(0, 36)
-                .addBox(-9, 3, -10, 18, 7, 23), PartPose.ZERO);
-        PartDefinition neck = body.addOrReplaceChild("neck", CubeListBuilder.create().texOffs(48, 0)
-                .addBox(-6, -25, -6, 12, 28, 13), PartPose.offsetAndRotation(0, -6, -9, 0.36f, 0, 0));
-        PartDefinition head = neck.addOrReplaceChild("head", CubeListBuilder.create().texOffs(48, 34)
-                .addBox(-5, -7, -10, 10, 8, 14), PartPose.offsetAndRotation(0, -23, -1, -0.36f, 0, 0));
-        head.addOrReplaceChild("muzzle", CubeListBuilder.create().texOffs(88, 34)
-                .addBox(-4, -4, -17, 8, 4, 8), PartPose.ZERO);
-        head.addOrReplaceChild("left_eye", CubeListBuilder.create().texOffs(112, 40)
-                .addBox(-5.8f, -5, -8, 1.4f, 1.8f, 1.5f), PartPose.ZERO);
-        head.addOrReplaceChild("right_eye", CubeListBuilder.create().texOffs(112, 40)
-                .addBox(4.4f, -5, -8, 1.4f, 1.8f, 1.5f), PartPose.ZERO);
-        head.addOrReplaceChild("left_pupil", CubeListBuilder.create().texOffs(118, 40)
-                .addBox(-6, -4.6f, -7.7f, 0.25f, 1, 0.8f), PartPose.ZERO);
-        head.addOrReplaceChild("right_pupil", CubeListBuilder.create().texOffs(118, 40)
-                .addBox(5.75f, -4.6f, -7.7f, 0.25f, 1, 0.8f), PartPose.ZERO);
-        // The backward-facing tubular crest rises from the skull and sweeps toward the tail.
-        head.addOrReplaceChild("crest", CubeListBuilder.create().texOffs(0, 48)
-                .addBox(-2, -13, -2, 4, 7, 17), PartPose.ZERO);
-        for (int i = 0; i < 6; i++) {
-            body.addOrReplaceChild("dorsal_spine_" + i, CubeListBuilder.create().texOffs(44, 54)
-                            .addBox(-1, -3, -1.5f, 2, 3, 2), PartPose.offset(0, -12, -2 + i * 3));
-        }
-        PartDefinition tail = body.addOrReplaceChild("tail", CubeListBuilder.create().texOffs(80, 0)
-                .addBox(-7, -6, 0, 14, 12, 14), PartPose.offset(0, -1, 14));
-        tail.addOrReplaceChild("tail_tip", CubeListBuilder.create().texOffs(80, 24)
-                .addBox(-4, -3, 0, 8, 6, 15), PartPose.offset(0, 0, 13));
-        body.addOrReplaceChild("left_leg", CubeListBuilder.create().texOffs(0, 58)
-                .addBox(-4, -2, -4, 8, 19, 9), PartPose.offset(-5, 4, 9));
-        body.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(0, 58)
-                .addBox(-4, -2, -4, 8, 19, 9), PartPose.offset(5, 4, 9));
-        body.addOrReplaceChild("left_foreleg", CubeListBuilder.create().texOffs(18, 58)
-                .addBox(-2.5f, 0, -3, 5, 18, 6), PartPose.offset(-6, 3, -5));
-        body.addOrReplaceChild("right_foreleg", CubeListBuilder.create().texOffs(18, 58)
-                .addBox(-2.5f, 0, -3, 5, 18, 6), PartPose.offset(6, 3, -5));
-        return LayerDefinition.create(mesh, 128, 96);
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-10, -15, -14, 20, 17, 15)
+                .texOffs(72, 0).addBox(-12, -16, -5, 24, 20, 19)
+                .texOffs(160, 0).addBox(-10, -13, 11, 20, 15, 9)
+                .texOffs(0, 41).addBox(-8, 0, -10, 16, 6, 21)
+                .texOffs(76, 41).addBox(-7, -22, -17, 14, 14, 13)
+                .texOffs(132, 41).addBox(-6, -29, -21, 12, 13, 11)
+                .texOffs(180, 41).addBox(-5, -33, -27, 10, 10, 13)
+                .texOffs(0, 70).addBox(-4, -29, -34, 8, 5, 10)
+                .texOffs(38, 70).addBox(-4, -26, -33, 8, 3, 9)
+                .texOffs(74, 70).addBox(-3, -36, -23, 6, 5, 9)
+                .texOffs(106, 70).addBox(-2, -39, -18, 4, 5, 12)
+                .texOffs(140, 70).addBox(-2, -40, -8, 4, 4, 6)
+                .texOffs(162, 70).addBox(-1, -17, -11, 2, 4, 3)
+                .texOffs(162, 70).addBox(-1, -17, -7, 2, 4, 3)
+                .texOffs(162, 70).addBox(-1, -19, -3, 2, 4, 3)
+                .texOffs(162, 70).addBox(-1, -19, 1, 2, 4, 3)
+                .texOffs(162, 70).addBox(-1, -19, 5, 2, 4, 3)
+                .texOffs(162, 70).addBox(-1, -19, 9, 2, 4, 3)
+                .texOffs(162, 70).addBox(-1, -17, 13, 2, 4, 3)
+                .texOffs(174, 70).addBox(-5.5f, -32, -25, 1, 3, 3)
+                .texOffs(184, 70).addBox(-5.9f, -32, -24, 1, 2, 1)
+                .texOffs(174, 70).addBox(4.5f, -32, -25, 1, 3, 3)
+                .texOffs(184, 70).addBox(4.9f, -32, -24, 1, 2, 1), PartPose.offset(0, 0, 0));
+        body.addOrReplaceChild("tail", CubeListBuilder.create()
+                .texOffs(190, 70).addBox(-7.5f, -6, 0, 15, 12, 10)
+                .texOffs(0, 94).addBox(-5.5f, -4.5f, 9, 11, 9, 9)
+                .texOffs(42, 94).addBox(-3.5f, -3, 17, 7, 6, 8)
+                .texOffs(74, 94).addBox(-1.5f, -1.5f, 24, 3, 3, 6), PartPose.offset(0, -8, 16));
+        body.addOrReplaceChild("left_leg", CubeListBuilder.create()
+                .texOffs(94, 94).addBox(-4, -5, -6, 8, 18, 12)
+                .texOffs(136, 94).addBox(-3, 10, -3, 6, 10, 8)
+                .texOffs(166, 94).addBox(-2.5f, 18, 1, 5, 9, 5)
+                .texOffs(188, 94).addBox(-3, 25, -3, 6, 3, 9), PartPose.offset(-8, -4, 10));
+        body.addOrReplaceChild("left_foreleg", CubeListBuilder.create()
+                .texOffs(220, 94).addBox(-2.5f, 0, -3, 5, 13, 6)
+                .texOffs(0, 126).addBox(-2, 11, -1, 4, 15, 5)
+                .texOffs(20, 126).addBox(-2.5f, 25, -3, 5, 3, 7), PartPose.offset(-7, -4, -9));
+        body.addOrReplaceChild("right_leg", CubeListBuilder.create()
+                .texOffs(94, 94).addBox(-4, -5, -6, 8, 18, 12)
+                .texOffs(136, 94).addBox(-3, 10, -3, 6, 10, 8)
+                .texOffs(166, 94).addBox(-2.5f, 18, 1, 5, 9, 5)
+                .texOffs(188, 94).addBox(-3, 25, -3, 6, 3, 9), PartPose.offset(8, -4, 10));
+        body.addOrReplaceChild("right_foreleg", CubeListBuilder.create()
+                .texOffs(220, 94).addBox(-2.5f, 0, -3, 5, 13, 6)
+                .texOffs(0, 126).addBox(-2, 11, -1, 4, 15, 5)
+                .texOffs(20, 126).addBox(-2.5f, 25, -3, 5, 3, 7), PartPose.offset(7, -4, -9));
+        return LayerDefinition.create(mesh, 256, 256);
     }
 
     public static LayerDefinition pteranodonLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
-        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0, 16, 0));
-        body.addOrReplaceChild("torso", CubeListBuilder.create().texOffs(0, 0)
-                .addBox(-7, -8, -9, 14, 13, 21), PartPose.ZERO);
-        body.addOrReplaceChild("belly", CubeListBuilder.create().texOffs(0, 32)
-                .addBox(-5, 1, -6, 10, 5, 16), PartPose.ZERO);
-        PartDefinition neck = body.addOrReplaceChild("neck", CubeListBuilder.create().texOffs(48, 0)
-                .addBox(-3, -9, -3, 6, 10, 6), PartPose.offset(0, -1, -6));
-        PartDefinition head = neck.addOrReplaceChild("head", CubeListBuilder.create().texOffs(48, 20)
-                .addBox(-3, -5, -9, 6, 5, 10), PartPose.offset(0, -7, -1));
-        head.addOrReplaceChild("beak", CubeListBuilder.create().texOffs(80, 20)
-                .addBox(-2, -3.5f, -17, 4, 2.5f, 9), PartPose.ZERO);
-        head.addOrReplaceChild("left_eye", CubeListBuilder.create().texOffs(112, 40)
-                .addBox(-3.7f, -3.7f, -8, 1, 1.4f, 1.6f), PartPose.ZERO);
-        head.addOrReplaceChild("right_eye", CubeListBuilder.create().texOffs(112, 40)
-                .addBox(2.7f, -3.7f, -8, 1, 1.4f, 1.6f), PartPose.ZERO);
-        head.addOrReplaceChild("left_pupil", CubeListBuilder.create().texOffs(118, 40)
-                .addBox(-3.9f, -3.4f, -7.7f, 0.25f, 0.8f, 0.8f), PartPose.ZERO);
-        head.addOrReplaceChild("right_pupil", CubeListBuilder.create().texOffs(118, 40)
-                .addBox(3.65f, -3.4f, -7.7f, 0.25f, 0.8f, 0.8f), PartPose.ZERO);
-        head.addOrReplaceChild("crest", CubeListBuilder.create().texOffs(48, 40)
-                .addBox(-2, -9, -3, 4, 5, 16), PartPose.ZERO);
-        PartDefinition leftWing = body.addOrReplaceChild("left_wing", CubeListBuilder.create().texOffs(0, 48)
-                .addBox(-22, -0.5f, -4, 22, 1, 20), PartPose.offset(-4, -1, 0));
-        leftWing.addOrReplaceChild("left_wingtip", CubeListBuilder.create().texOffs(0, 48)
-                .addBox(-21, -0.5f, -2, 21, 1, 12), PartPose.offset(-21, 0, 2));
-        PartDefinition rightWing = body.addOrReplaceChild("right_wing", CubeListBuilder.create().texOffs(0, 48)
-                .addBox(0, -0.5f, -4, 22, 1, 20), PartPose.offset(4, -1, 0));
-        rightWing.addOrReplaceChild("right_wingtip", CubeListBuilder.create().texOffs(0, 48)
-                .addBox(0, -0.5f, -2, 21, 1, 12), PartPose.offset(21, 0, 2));
-        PartDefinition tail = body.addOrReplaceChild("tail", CubeListBuilder.create().texOffs(88, 0)
-                .addBox(-2, -1, 0, 4, 2, 7), PartPose.offset(0, 0, 11));
-        tail.addOrReplaceChild("tail_tip", CubeListBuilder.create().texOffs(88, 12)
-                .addBox(-1, -0.5f, 0, 2, 1, 5), PartPose.offset(0, 0, 6));
-        root.addOrReplaceChild("left_leg", CubeListBuilder.create().texOffs(88, 48)
-                .addBox(-1.5f, 0, -1.5f, 3, 8, 3), PartPose.offset(-3, 16, 7));
-        root.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(88, 48)
-                .addBox(-1.5f, 0, -1.5f, 3, 8, 3), PartPose.offset(3, 16, 7));
-        return LayerDefinition.create(mesh, 128, 96);
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-6, 1, -10, 12, 12, 14)
+                .texOffs(54, 0).addBox(-5, 2, 2, 10, 10, 10)
+                .texOffs(96, 0).addBox(-3, 4, 10, 6, 6, 8)
+                .texOffs(126, 0).addBox(-2, 5, 17, 4, 3, 5)
+                .texOffs(146, 0).addBox(-4, 0, -14, 8, 10, 9)
+                .texOffs(182, 0).addBox(-3, -6, -17, 6, 11, 8)
+                .texOffs(212, 0).addBox(-4, -10, -21, 8, 8, 10)
+                .texOffs(0, 28).addBox(-3, -7, -28, 6, 4, 9)
+                .texOffs(32, 28).addBox(-2, -6, -33, 4, 3, 6)
+                .texOffs(54, 28).addBox(-1, -6, -35, 2, 2, 3)
+                .texOffs(66, 28).addBox(-2, -12, -18, 4, 5, 10)
+                .texOffs(96, 28).addBox(-1.5f, -14, -10, 3, 4, 8)
+                .texOffs(120, 28).addBox(-1, -16, -4, 2, 3, 5)
+                .texOffs(136, 28).addBox(-4.5f, -8, -19, 1, 2, 3)
+                .texOffs(146, 28).addBox(-4.9f, -8, -18, 1, 1, 1)
+                .texOffs(136, 28).addBox(3.5f, -8, -19, 1, 2, 3)
+                .texOffs(146, 28).addBox(3.9000000000000004f, -8, -18, 1, 1, 1), PartPose.offset(0, 0, 0));
+        PartDefinition left_wing = body.addOrReplaceChild("left_wing", CubeListBuilder.create()
+                .texOffs(152, 28).addBox(-5, 0, -2, 5, 1, 17)
+                .texOffs(198, 28).addBox(-5, -1, -2, 5, 2, 2)
+                .texOffs(214, 28).addBox(-10, 0, -3, 5, 1, 15)
+                .texOffs(198, 28).addBox(-10, -1, -3, 5, 2, 2)
+                .texOffs(0, 48).addBox(-15, 0, -4, 5, 1, 13)
+                .texOffs(198, 28).addBox(-15, -1, -4, 5, 2, 2)
+                .texOffs(38, 48).addBox(-20, 0, -5, 5, 1, 11)
+                .texOffs(198, 28).addBox(-20, -1, -5, 5, 2, 2), PartPose.offset(-5, 4, -6));
+        left_wing.addOrReplaceChild("left_tip", CubeListBuilder.create()
+                .texOffs(72, 48).addBox(-6, 0, 0, 6, 1, 10)
+                .texOffs(106, 48).addBox(-6, -0.5f, 0, 6, 1, 1)
+                .texOffs(122, 48).addBox(-11, 0, 1, 5, 1, 8)
+                .texOffs(150, 48).addBox(-11, -0.5f, 1, 5, 1, 1)
+                .texOffs(164, 48).addBox(-16, 0, 2, 5, 1, 6)
+                .texOffs(150, 48).addBox(-16, -0.5f, 2, 5, 1, 1)
+                .texOffs(188, 48).addBox(-20, 0, 3, 4, 1, 4)
+                .texOffs(206, 48).addBox(-20, -0.5f, 3, 4, 1, 1)
+                .texOffs(218, 48).addBox(-23, 0, 4, 3, 1, 2)
+                .texOffs(230, 48).addBox(-23, -0.5f, 4, 3, 1, 1), PartPose.offset(-20, 0, -5));
+        body.addOrReplaceChild("left_leg", CubeListBuilder.create()
+                .texOffs(240, 48).addBox(-1.5f, 0, -1, 3, 7, 4)
+                .texOffs(0, 64).addBox(-1, 6, 1, 2, 6, 3)
+                .texOffs(12, 64).addBox(-1.5f, 11, -2, 3, 2, 6), PartPose.offset(-3, 11, 6));
+        PartDefinition right_wing = body.addOrReplaceChild("right_wing", CubeListBuilder.create()
+                .texOffs(152, 28).addBox(0, 0, -2, 5, 1, 17)
+                .texOffs(198, 28).addBox(0, -1, -2, 5, 2, 2)
+                .texOffs(214, 28).addBox(5, 0, -3, 5, 1, 15)
+                .texOffs(198, 28).addBox(5, -1, -3, 5, 2, 2)
+                .texOffs(0, 48).addBox(10, 0, -4, 5, 1, 13)
+                .texOffs(198, 28).addBox(10, -1, -4, 5, 2, 2)
+                .texOffs(38, 48).addBox(15, 0, -5, 5, 1, 11)
+                .texOffs(198, 28).addBox(15, -1, -5, 5, 2, 2), PartPose.offset(5, 4, -6));
+        right_wing.addOrReplaceChild("right_tip", CubeListBuilder.create()
+                .texOffs(72, 48).addBox(0, 0, 0, 6, 1, 10)
+                .texOffs(106, 48).addBox(0, -0.5f, 0, 6, 1, 1)
+                .texOffs(122, 48).addBox(6, 0, 1, 5, 1, 8)
+                .texOffs(150, 48).addBox(6, -0.5f, 1, 5, 1, 1)
+                .texOffs(164, 48).addBox(11, 0, 2, 5, 1, 6)
+                .texOffs(150, 48).addBox(11, -0.5f, 2, 5, 1, 1)
+                .texOffs(188, 48).addBox(16, 0, 3, 4, 1, 4)
+                .texOffs(206, 48).addBox(16, -0.5f, 3, 4, 1, 1)
+                .texOffs(218, 48).addBox(20, 0, 4, 3, 1, 2)
+                .texOffs(230, 48).addBox(20, -0.5f, 4, 3, 1, 1), PartPose.offset(20, 0, -5));
+        body.addOrReplaceChild("right_leg", CubeListBuilder.create()
+                .texOffs(240, 48).addBox(-1.5f, 0, -1, 3, 7, 4)
+                .texOffs(0, 64).addBox(-1, 6, 1, 2, 6, 3)
+                .texOffs(12, 64).addBox(-1.5f, 11, -2, 3, 2, 6), PartPose.offset(3, 11, 6));
+        return LayerDefinition.create(mesh, 256, 256);
     }
 
     public DinosModel(ModelPart root, Kind kind) {
-        super(root);
+        super(root, kind == Kind.MEGANEURA ? RenderTypes::entityTranslucent : RenderTypes::entityCutout);
         this.kind = kind;
-        ModelPart legParent = kind == Kind.PARASAUROLOPHUS && root.hasChild("body") ? root.getChild("body") : root;
+        this.body = root.getChild("body");
+        ModelPart legParent = root.getChild("body");
         this.leftLeg = legParent.hasChild("left_leg") ? legParent.getChild("left_leg") : null;
         this.rightLeg = legParent.hasChild("right_leg") ? legParent.getChild("right_leg") : null;
-        ModelPart wingParent = kind == Kind.PTERANODON && root.hasChild("body") ? root.getChild("body") : root;
+        ModelPart wingParent = root.getChild("body");
         this.leftWing = wingParent.hasChild("left_wing") ? wingParent.getChild("left_wing") : null;
         this.rightWing = wingParent.hasChild("right_wing") ? wingParent.getChild("right_wing") : null;
     }
@@ -154,20 +210,36 @@ public final class DinosModel extends EntityModel<LivingEntityRenderState> {
         super.setupAnim(state);
         float walk = state.walkAnimationPos * 0.6662f;
         float speed = Mth.clamp(state.walkAnimationSpeed, 0, 1);
-        if (leftLeg != null && kind != Kind.MEGANEURA) {
-            leftLeg.xRot = Mth.cos(walk + Mth.PI) * 0.55f * speed;
-            rightLeg.xRot = Mth.cos(walk) * 0.55f * speed;
+        if (kind == Kind.MEGANEURA) {
+            float phase = state.ageInTicks * 2.2f;
+            leftWing.zRot = Mth.sin(phase) * 0.24f;
+            rightWing.zRot = -leftWing.zRot;
+            body.getChild("left_hindwing").zRot = Mth.sin(phase - 0.9f) * 0.20f;
+            body.getChild("right_hindwing").zRot = -body.getChild("left_hindwing").zRot;
+            return;
         }
-        if (leftWing != null) {
-            float flap = Mth.sin(state.ageInTicks * (kind == Kind.MEGANEURA ? 2.7f : 0.32f))
-                    * (kind == Kind.MEGANEURA ? 0.22f : 0.34f);
-            if (kind == Kind.PTERANODON && state instanceof State pose && pose.grounded) {
-                leftWing.yRot = 1.12f;
-                rightWing.yRot = -1.12f;
-                flap = 0.10f;
-            }
-            leftWing.zRot = flap;
-            rightWing.zRot = -flap;
+
+        leftLeg.xRot = -Mth.cos(walk) * 0.42f * speed;
+        rightLeg.xRot = -leftLeg.xRot;
+        if (kind == Kind.PARASAUROLOPHUS) {
+            body.getChild("left_foreleg").xRot = rightLeg.xRot;
+            body.getChild("right_foreleg").xRot = leftLeg.xRot;
+            body.getChild("tail").yRot = Mth.sin(walk) * speed * 0.10f;
+            return;
+        }
+
+        boolean grounded = ((State) state).grounded;
+        float fold = grounded ? 1.0f : 0.0f;
+        leftWing.yRot = fold * 1.24f;
+        rightWing.yRot = -leftWing.yRot;
+        leftWing.getChild("left_tip").yRot = -fold * 2.88f;
+        rightWing.getChild("right_tip").yRot = --fold * 2.88f;
+        float flap = grounded ? 0.12f : Mth.sin(state.ageInTicks * 0.31f) * 0.31f;
+        leftWing.zRot = flap;
+        rightWing.zRot = -flap;
+        if (!grounded) {
+            leftLeg.xRot = 0.95f;
+            rightLeg.xRot = 0.95f;
         }
     }
 }
