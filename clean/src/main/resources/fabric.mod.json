@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "mineark_clean",
+  "version": "${version}",
+  "name": "MineArk Clean",
+  "description": "Creates a natural Overworld sandbox without vanilla structures or living mobs.",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "industries.trihard.mineark.clean.CleanMod"
+    ]
+  },
+  "mixins": [
+    "mineark_clean.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
