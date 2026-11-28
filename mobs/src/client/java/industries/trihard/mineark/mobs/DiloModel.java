@@ -85,9 +85,15 @@ public final class DiloModel extends EntityModel<LivingEntityRenderState> {
                 PartPose.ZERO);
         addTeeth(head);
 
-        // Folded fan is a single upright, stepped shape rather than stacked horizontal collar strips.
-        addFrillBlade(neck, "frill_left", true, -4.5f, 0.2f, -0.08f);
-        addFrillBlade(neck, "frill_right", false, -4.5f, 0.2f, 0.08f);
+        // Upright 24-by-24 pixel fan, stepped at the outside into separate plate-like lobes.
+        addFrillPanel(neck, "frill_left_inner_top", -6, -10.5f, 0, 6, 12, 1.5f, false);
+        addFrillPanel(neck, "frill_left_inner_bottom", -6, 1.5f, 0, 6, 12, 1.5f, false);
+        addFrillPanel(neck, "frill_right_inner_top", 0, -10.5f, 0, 6, 12, 1.5f, false);
+        addFrillPanel(neck, "frill_right_inner_bottom", 0, 1.5f, 0, 6, 12, 1.5f, false);
+        addFrillPanel(neck, "frill_left_outer_top", -12, -9, 1.5f, 6, 9, 1.5f, true);
+        addFrillPanel(neck, "frill_left_outer_bottom", -12, 0, 1.5f, 6, 9, 1.5f, true);
+        addFrillPanel(neck, "frill_right_outer_top", 6, -9, 1.5f, 6, 9, 1.5f, true);
+        addFrillPanel(neck, "frill_right_outer_bottom", 6, 0, 1.5f, 6, 9, 1.5f, true);
 
         // Tail pivots at the pelvis and has two connected, progressively smaller sections.
         PartDefinition tail = body.addOrReplaceChild("tail",
@@ -170,16 +176,12 @@ public final class DiloModel extends EntityModel<LivingEntityRenderState> {
                 PartPose.ZERO);
     }
 
-    private static void addFrillBlade(PartDefinition neck, String name, boolean left,
-                                      float y, float z, float rotation) {
-        float innerX = left ? -7 : 0;
-        float outerX = left ? -12 : 7;
-        neck.addOrReplaceChild(name + "_inner",
-                CubeListBuilder.create().texOffs(0, 40).addBox(innerX, -5, -0.75f, 7, 10, 1.5f),
-                PartPose.offsetAndRotation(0, y, z, rotation, 0, 0));
-        neck.addOrReplaceChild(name + "_outer",
-                CubeListBuilder.create().texOffs(24, 40).addBox(outerX, -3.5f, 0.75f, 5, 7, 1.5f),
-                PartPose.offsetAndRotation(0, y, z, rotation, 0, 0));
+    private static void addFrillPanel(PartDefinition neck, String name, float x, float y, float z,
+                                      float width, float height, float depth, boolean outer) {
+        neck.addOrReplaceChild(name,
+                CubeListBuilder.create().texOffs(outer ? 24 : 0, 34)
+                        .addBox(x, -height / 2, -depth / 2, width, height, depth),
+                PartPose.offset(0, y, z + depth / 2));
     }
 
     public DiloModel(ModelPart root) {
