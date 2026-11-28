@@ -75,12 +75,8 @@ public final class DiloModel extends EntityModel<LivingEntityRenderState> {
         head.addOrReplaceChild("brow_right",
                 CubeListBuilder.create().texOffs(90, 13).addBox(0.9f, -3.2f, -4.6f, 1.8f, 1, 1),
                 PartPose.ZERO);
-        head.addOrReplaceChild("eye_left",
-                CubeListBuilder.create().texOffs(72, 28).addBox(-2.65f, -3.3f, -3.3f, 1, 1, 1),
-                PartPose.ZERO);
-        head.addOrReplaceChild("eye_right",
-                CubeListBuilder.create().texOffs(72, 28).addBox(1.65f, -3.3f, -3.3f, 1, 1, 1),
-                PartPose.ZERO);
+        addEye(head, "left", true);
+        addEye(head, "right", false);
         head.addOrReplaceChild("crest_left",
                 CubeListBuilder.create().texOffs(0, 40).addBox(-2.2f, -6, -2.8f, 1.6f, 3, 3),
                 PartPose.ZERO);
@@ -164,6 +160,20 @@ public final class DiloModel extends EntityModel<LivingEntityRenderState> {
         }
     }
 
+    private static void addEye(PartDefinition head, String side, boolean left) {
+        float x = left ? -3.15f : 2.65f;
+        float pupilX = left ? -3.32f : 3.12f;
+        head.addOrReplaceChild(side + "_eye",
+                CubeListBuilder.create().texOffs(112, 40).addBox(x, -3.45f, -4.1f, 0.5f, 1.5f, 1.5f),
+                PartPose.ZERO);
+        head.addOrReplaceChild(side + "_pupil",
+                CubeListBuilder.create().texOffs(118, 40).addBox(pupilX, -3.2f, -3.75f, 0.18f, 0.75f, 0.75f),
+                PartPose.ZERO);
+        head.addOrReplaceChild(side + "_eye_glint",
+                CubeListBuilder.create().texOffs(124, 40).addBox(pupilX, -3.05f, -3.62f, 0.2f, 0.22f, 0.22f),
+                PartPose.ZERO);
+    }
+
     private static void addFrillBlade(PartDefinition neck, String name, boolean left,
                                       float y, float z, float rotation) {
         neck.addOrReplaceChild(name,
@@ -199,10 +209,10 @@ public final class DiloModel extends EntityModel<LivingEntityRenderState> {
         this.leftShin.xRot = Math.max(0, -Mth.cos(walk + Mth.PI)) * 0.55f * amount;
         this.rightForeleg.xRot = Mth.cos(walk + Mth.PI) * 0.18f * amount;
         this.leftForeleg.xRot = Mth.cos(walk) * 0.18f * amount;
-        this.body.xRot = Mth.sin(walk * 2) * 0.025f * amount;
+        this.body.xRot = 0;
         this.body.yRot = 0;
-        this.neck.xRot = 0.22f + Mth.sin(state.ageInTicks * 0.045f) * 0.025f;
-        this.tail.yRot = Mth.sin(state.ageInTicks * 0.08f) * 0.1f;
-        this.tailMiddle.yRot = -this.tail.yRot * 0.6f;
+        this.neck.xRot = 0.22f;
+        this.tail.yRot = 0;
+        this.tailMiddle.yRot = 0;
     }
 }
