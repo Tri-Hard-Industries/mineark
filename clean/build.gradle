@@ -46,6 +46,10 @@ java {
     withSourcesJar()
 }
 
+tasks.named('jar') {
+    destinationDirectory = layout.projectDirectory
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.release = 25
 }

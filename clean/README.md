@@ -8,4 +8,4 @@ Build with Java 27 by running:
 ./gradlew build
 ```
 
-The mod JAR is written to `build/libs/mineark-clean-0.1.0.jar`.
+The player-facing mod JAR is [mineark-clean-0.1.0.jar](mineark-clean-0.1.0.jar) in this folder.
