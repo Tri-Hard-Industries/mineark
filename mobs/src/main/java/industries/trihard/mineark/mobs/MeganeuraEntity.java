@@ -49,7 +49,7 @@ public final class MeganeuraEntity extends Bee {
 
     @Override
     protected void registerGoals() {
-        super.registerGoals();
+        this.goalSelector.addGoal(2, new HoverGoal());
         this.goalSelector.addGoal(0, new StrikeAndRetreatGoal());
         this.targetSelector.addGoal(0, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
@@ -61,6 +61,21 @@ public final class MeganeuraEntity extends Bee {
             living.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0), this);
         }
         return hit;
+    }
+
+    private final class HoverGoal extends Goal {
+        private int pause;
+        HoverGoal() { setFlags(EnumSet.of(Flag.MOVE)); }
+        public boolean canUse() { return getTarget() == null; }
+        public void tick() {
+            if (pause-- > 0) return;
+            var random = getRandom();
+            double x = getX() + random.nextDouble() * 8 - 4;
+            double z = getZ() + random.nextDouble() * 8 - 4;
+            double y = getY() + (onGround() ? 1.8 : random.nextDouble() * 2 - 1);
+            getMoveControl().setWantedPosition(x, y, z, 1.2);
+            pause = 5 + random.nextInt(9);
+        }
     }
 
     private final class StrikeAndRetreatGoal extends Goal {

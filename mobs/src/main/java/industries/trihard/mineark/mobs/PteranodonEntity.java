@@ -104,13 +104,20 @@ public final class PteranodonEntity extends Horse {
     @Override
     public void tick() {
         super.tick();
+        if (level().isClientSide()) return;
         boolean mountedAndSaddled = isVehicle() && getItemBySlot(net.minecraft.world.entity.EquipmentSlot.SADDLE).is(Items.SADDLE);
         if (mountedAndSaddled) {
             setNoGravity(true);
         } else if (flightTicks > 0) {
             flightTicks--;
             setNoGravity(true);
-            setDeltaMovement(getDeltaMovement().scale(0.985));
+            getNavigation().stop();
+            if (horizontalCollision) setYRot(getYRot() + 55);
+            double heading = Math.toRadians(getYRot());
+            double climb = flightTicks > 65 ? 0.18 : flightTicks > 25 ? 0.01 : -0.15;
+            Vec3 cruise = new Vec3(-Math.sin(heading) * 0.38, climb, Math.cos(heading) * 0.38);
+            setDeltaMovement(getDeltaMovement().lerp(cruise, 0.28));
+            fallDistance = 0;
         } else if (!isVehicle() && onGround() && getRandom().nextInt(900) == 0) {
             // Brief, self-directed glides end in a natural landing when gravity resumes.
             flightTicks = 80;
@@ -129,7 +136,8 @@ public final class PteranodonEntity extends Horse {
             setNoGravity(true);
             Vec3 look = rider.getLookAngle();
             Vec3 velocity = getDeltaMovement();
-            double lift = look.y * Math.max(0.15, Math.abs(input.z)) * 0.22;
+            double lift = look.y * Math.max(0, input.z) * 0.22;
+            fallDistance = 0;
             setDeltaMovement(velocity.x, Math.max(-0.35, Math.min(0.35, lift)), velocity.z);
         }
     }

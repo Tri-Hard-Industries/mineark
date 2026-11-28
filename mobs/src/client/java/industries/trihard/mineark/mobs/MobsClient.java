@@ -116,7 +116,13 @@ public final class MobsClient implements ClientModInitializer {
 
         @Override
         public LivingEntityRenderState createRenderState() {
-            return new LivingEntityRenderState();
+            return new DinosModel.State();
+        }
+
+        @Override
+        public void extractRenderState(T entity, LivingEntityRenderState state, float partialTick) {
+            super.extractRenderState(entity, state, partialTick);
+            ((DinosModel.State) state).grounded = entity.onGround();
         }
 
         @Override
