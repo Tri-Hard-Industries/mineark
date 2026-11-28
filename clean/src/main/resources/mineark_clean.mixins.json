@@ -8,7 +8,10 @@
     "ServerLevelMixin",
     "PortalShapeMixin",
     "EnderEyeItemMixin",
-    "EntityPortalTeleportMixin"
+    "EntityPortalTeleportMixin",
+    "BlockItemMixin",
+    "SpawnEggItemMixin",
+    "LevelChunkSectionMixin"
   ],
   "injectors": {
     "defaultRequire": 1
