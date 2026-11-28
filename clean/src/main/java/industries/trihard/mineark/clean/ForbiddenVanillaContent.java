@@ -35,7 +35,8 @@ public final class ForbiddenVanillaContent {
             "phantom_membrane", "pufferfish", "rabbit", "rabbit_foot", "rabbit_hide", "rotten_flesh",
             "salmon", "scute", "shulker_shell", "slime_ball", "spider_eye", "string", "tropical_fish",
             "turtle_scute", "wind_charge", "wither_skeleton_skull", "ominous_bottle", "trial_key",
-            "ominous_trial_key", "goat_horn", "honey_bottle", "honeycomb", "echo_shard", "heart_of_the_sea"
+            "ominous_trial_key", "goat_horn", "honey_bottle", "honeycomb", "echo_shard", "heart_of_the_sea",
+            "saddle", "mace", "trident", "sulfur_cube_bucket", "wolf_armor"
     );
 
     private static volatile Set<Block> disabledBlocks = Set.of();
@@ -104,6 +105,9 @@ public final class ForbiddenVanillaContent {
                 || isMobHeadOrSkull(path)
                 || MOB_ITEM_MARKERS.contains(path)
                 || path.endsWith("_spawn_egg")
+                || path.endsWith("_harness")
+                || path.endsWith("_horse_armor")
+                || path.endsWith("_nautilus_armor")
                 || isMobBucket(path));
     }
 
