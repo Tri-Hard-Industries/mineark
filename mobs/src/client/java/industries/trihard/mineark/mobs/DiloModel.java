@@ -11,195 +11,174 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Pose;
 
-/** Upright, long-legged Dilophosaurus with a narrow torso and a swept neck frill. */
+/** Connected bipedal Dilophosaurus model with jointed legs and a counterbalancing tail. */
 public final class DiloModel extends EntityModel<LivingEntityRenderState> {
-    private final ModelPart rightHindThigh;
-    private final ModelPart leftHindThigh;
-    private final ModelPart rightHindShin;
-    private final ModelPart leftHindShin;
-    private final ModelPart rightForeLeg;
-    private final ModelPart leftForeLeg;
+    private final ModelPart body;
+    private final ModelPart neck;
     private final ModelPart tail;
-    private final ModelPart tailTip;
+    private final ModelPart tailMiddle;
+    private final ModelPart rightThigh;
+    private final ModelPart leftThigh;
+    private final ModelPart rightShin;
+    private final ModelPart leftShin;
+    private final ModelPart rightForeleg;
+    private final ModelPart leftForeleg;
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        // Raise the compact torso well above the ground on long, visible hind legs.
-        root.addOrReplaceChild("body",
-                CubeListBuilder.create().texOffs(0, 0).addBox(-5, -3, -8, 10, 6, 16),
-                PartPose.offset(0, 8, 7.5f));
-        root.addOrReplaceChild("hips",
-                CubeListBuilder.create().texOffs(0, 0).addBox(-4, -2, -3, 8, 4, 6),
-                PartPose.offset(0, 12, 11));
+        // All torso parts live under one animated body pivot, high enough to leave room for legs.
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create(),
+                PartPose.offset(0, 8, 7));
+        body.addOrReplaceChild("ribcage",
+                CubeListBuilder.create().texOffs(0, 0).addBox(-4.5f, -3, -7, 9, 6, 15),
+                PartPose.ZERO);
+        body.addOrReplaceChild("belly",
+                CubeListBuilder.create().texOffs(48, 0).addBox(-3.5f, 0, -6, 7, 3, 12),
+                PartPose.ZERO);
+        body.addOrReplaceChild("pelvis",
+                CubeListBuilder.create().texOffs(0, 40).addBox(-4, -2, 5, 8, 4, 6),
+                PartPose.ZERO);
 
-        // A long, narrow neck connects the raised torso to the high-set skull.
-        root.addOrReplaceChild("neck",
-                CubeListBuilder.create().texOffs(60, 0).addBox(-2.5f, -5, -3, 5, 10, 6),
-                PartPose.offset(0, 3, -1.5f));
-        root.addOrReplaceChild("head",
-                CubeListBuilder.create().texOffs(90, 0).addBox(-2.5f, -2, -3.5f, 5, 4, 7),
-                PartPose.offset(0, -4, -5));
+        // Neck pivots at the shoulder and carries every head piece as a connected hierarchy.
+        PartDefinition neck = body.addOrReplaceChild("neck",
+                CubeListBuilder.create().texOffs(60, 0).addBox(-2.5f, -8, -2, 5, 9, 5),
+                PartPose.offset(0, -1, -5));
+        PartDefinition head = neck.addOrReplaceChild("head",
+                CubeListBuilder.create().texOffs(90, 0).addBox(-2.5f, -4, -5, 5, 4, 8),
+                PartPose.offset(0, -7, -1));
+        head.addOrReplaceChild("snout",
+                CubeListBuilder.create().texOffs(0, 28).addBox(-2, -3, -10, 4, 2, 6),
+                PartPose.ZERO);
+        head.addOrReplaceChild("lower_jaw",
+                CubeListBuilder.create().texOffs(24, 28).addBox(-1.8f, -0.8f, -9.5f, 3.6f, 1.2f, 6),
+                PartPose.ZERO);
+        head.addOrReplaceChild("brow_left",
+                CubeListBuilder.create().texOffs(90, 13).addBox(-2.7f, -3.2f, -4.6f, 1.8f, 1, 1),
+                PartPose.ZERO);
+        head.addOrReplaceChild("brow_right",
+                CubeListBuilder.create().texOffs(90, 13).addBox(0.9f, -3.2f, -4.6f, 1.8f, 1, 1),
+                PartPose.ZERO);
+        head.addOrReplaceChild("eye_left",
+                CubeListBuilder.create().texOffs(72, 28).addBox(-2.65f, -3.3f, -3.3f, 1, 1, 1),
+                PartPose.ZERO);
+        head.addOrReplaceChild("eye_right",
+                CubeListBuilder.create().texOffs(72, 28).addBox(1.65f, -3.3f, -3.3f, 1, 1, 1),
+                PartPose.ZERO);
+        head.addOrReplaceChild("crest_left",
+                CubeListBuilder.create().texOffs(0, 40).addBox(-2.2f, -6, -2.8f, 1.6f, 3, 3),
+                PartPose.ZERO);
+        head.addOrReplaceChild("crest_right",
+                CubeListBuilder.create().texOffs(0, 40).addBox(0.6f, -6, -2.8f, 1.6f, 3, 3),
+                PartPose.ZERO);
+        addTeeth(head);
 
-        // Twin raised crests, an angular brow, and a narrow projecting snout sharpen the profile.
-        root.addOrReplaceChild("head_crest_left",
-                CubeListBuilder.create().texOffs(0, 40).addBox(-1, -2, -1.5f, 2, 2, 3),
-                PartPose.offset(-1.5f, -9, -5));
-        root.addOrReplaceChild("head_crest_right",
-                CubeListBuilder.create().texOffs(0, 40).addBox(-1, -2, -1.5f, 2, 2, 3),
-                PartPose.offset(1.5f, -9, -5));
-        root.addOrReplaceChild("brow_left",
-                CubeListBuilder.create().texOffs(90, 13).addBox(-2.8f, -0.5f, -0.5f, 2, 1, 1),
-                PartPose.offset(-0.2f, -4.7f, -7.2f));
-        root.addOrReplaceChild("brow_right",
-                CubeListBuilder.create().texOffs(90, 13).addBox(0.8f, -0.5f, -0.5f, 2, 1, 1),
-                PartPose.offset(0.2f, -4.7f, -7.2f));
+        // Orange neck frill is attached to the shoulder joint, so it cannot drift away from the head.
+        addFrillBlade(neck, "frill_left_upper", true, -5.5f, -0.8f, 0.48f);
+        addFrillBlade(neck, "frill_left_mid", true, -4.8f, -0.2f, 0.22f);
+        addFrillBlade(neck, "frill_left_low", true, -3.8f, 0.4f, -0.12f);
+        addFrillBlade(neck, "frill_right_upper", false, -5.5f, -0.8f, -0.48f);
+        addFrillBlade(neck, "frill_right_mid", false, -4.8f, -0.2f, -0.22f);
+        addFrillBlade(neck, "frill_right_low", false, -3.8f, 0.4f, 0.12f);
 
-        root.addOrReplaceChild("upper_jaw",
-                CubeListBuilder.create().texOffs(0, 28).addBox(-2.5f, -1.2f, -2.5f, 5, 2.4f, 5),
-                PartPose.offset(0, -2.5f, -8));
-        root.addOrReplaceChild("lower_jaw",
-                CubeListBuilder.create().texOffs(24, 28).addBox(-2.1f, -0.6f, -2.5f, 4.2f, 1.2f, 5),
-                PartPose.offset(0, 1.5f, -8));
-        root.addOrReplaceChild("snout_tip",
-                CubeListBuilder.create().texOffs(48, 28).addBox(-1.8f, -0.7f, -1.5f, 3.6f, 1.4f, 1.5f),
-                PartPose.offset(0, -2.5f, -9.75f));
-
-        // Small triangular teeth remain visible along the open mouth.
-        addTooth(root, "upper_tooth_r1", -2.1f, -1.5f, -9.7f);
-        addTooth(root, "upper_tooth_l1", 1.4f, -1.5f, -9.7f);
-        addTooth(root, "upper_tooth_r2", -2.1f, -1.5f, -7.8f);
-        addTooth(root, "upper_tooth_l2", 1.4f, -1.5f, -7.8f);
-        addTooth(root, "upper_tooth_r3", -2.1f, -1.5f, -6.3f);
-        addTooth(root, "upper_tooth_l3", 1.4f, -1.5f, -6.3f);
-        addTooth(root, "lower_tooth_r1", -1.8f, 0.5f, -9.5f);
-        addTooth(root, "lower_tooth_l1", 1.1f, 0.5f, -9.5f);
-        addTooth(root, "lower_tooth_r2", -1.8f, 0.5f, -7.6f);
-        addTooth(root, "lower_tooth_l2", 1.1f, 0.5f, -7.6f);
-
-        root.addOrReplaceChild("right_eye",
-                CubeListBuilder.create().texOffs(72, 28).addBox(-0.3f, -0.5f, -0.5f, 1, 1, 1),
-                PartPose.offset(-2.6f, -4.5f, -7));
-        root.addOrReplaceChild("right_pupil",
-                CubeListBuilder.create().texOffs(78, 28).addBox(-0.1f, -0.25f, -0.25f, 0.5f, 0.5f, 0.5f),
-                PartPose.offset(-2.95f, -4.5f, -7));
-        root.addOrReplaceChild("left_eye",
-                CubeListBuilder.create().texOffs(72, 28).addBox(-0.7f, -0.5f, -0.5f, 1, 1, 1),
-                PartPose.offset(2.6f, -4.5f, -7));
-        root.addOrReplaceChild("left_pupil",
-                CubeListBuilder.create().texOffs(78, 28).addBox(-0.4f, -0.25f, -0.25f, 0.5f, 0.5f, 0.5f),
-                PartPose.offset(2.95f, -4.5f, -7));
-
-        // Broad, overlapping orange blades read as a fan instead of separate short spokes.
-        addFrillBlade(root, "frill_left_upper", true, 4.5f, -2.5f, 0.5f);
-        addFrillBlade(root, "frill_left_middle", true, 4.5f, -2.5f, 0.0f);
-        addFrillBlade(root, "frill_left_lower", true, 4.5f, -2.5f, -0.5f);
-        addFrillBlade(root, "frill_right_upper", false, 4.5f, -2.5f, -0.5f);
-        addFrillBlade(root, "frill_right_middle", false, 4.5f, -2.5f, 0.0f);
-        addFrillBlade(root, "frill_right_lower", false, 4.5f, -2.5f, 0.5f);
-
-        PartDefinition tailBase = root.addOrReplaceChild("tail",
-                CubeListBuilder.create().texOffs(60, 20).addBox(-2, -1.5f, 0, 4, 3, 3),
-                PartPose.offset(0, 8, 16));
-        PartDefinition tailMiddle = tailBase.addOrReplaceChild("tail_middle",
-                CubeListBuilder.create().texOffs(82, 20).addBox(-1.5f, -1, 0, 3, 2, 7),
-                PartPose.offset(0, 0, 3));
+        // Tail pivots at the pelvis and has two connected, progressively smaller sections.
+        PartDefinition tail = body.addOrReplaceChild("tail",
+                CubeListBuilder.create().texOffs(60, 20).addBox(-2, -1, 0, 4, 3, 7),
+                PartPose.offset(0, 0, 10));
+        PartDefinition tailMiddle = tail.addOrReplaceChild("tail_middle",
+                CubeListBuilder.create().texOffs(82, 20).addBox(-1.5f, -0.8f, 0, 3, 2, 8),
+                PartPose.offset(0, 0, 6));
         tailMiddle.addOrReplaceChild("tail_tip",
-                CubeListBuilder.create().texOffs(60, 31).addBox(-0.75f, -0.6f, 0, 1.5f, 1.2f, 3),
+                CubeListBuilder.create().texOffs(60, 31).addBox(-0.75f, -0.5f, 0, 1.5f, 1.2f, 7),
                 PartPose.offset(0, 0, 7));
 
-        PartDefinition rightThigh = root.addOrReplaceChild("right_hind_thigh",
-                CubeListBuilder.create().texOffs(0, 54).addBox(-1.5f, 0, -2, 3, 7, 4),
-                PartPose.offset(-3, 12, 11));
-        PartDefinition rightShin = root.addOrReplaceChild("right_hind_shin",
-                CubeListBuilder.create().texOffs(14, 54).addBox(-1, 0, -1, 2, 5, 2),
-                PartPose.offset(-3, 18, 11));
-        PartDefinition rightFoot = rightShin.addOrReplaceChild("foot",
-                CubeListBuilder.create().texOffs(48, 54).addBox(-2, 0, -4, 4, 1, 5),
-                PartPose.offset(0, 5, 0));
-        addHindClaws(rightFoot);
-
-        PartDefinition leftThigh = root.addOrReplaceChild("left_hind_thigh",
-                CubeListBuilder.create().texOffs(0, 54).addBox(-1.5f, 0, -2, 3, 7, 4),
-                PartPose.offset(3, 12, 11));
-        PartDefinition leftShin = root.addOrReplaceChild("left_hind_shin",
-                CubeListBuilder.create().texOffs(14, 54).addBox(-1, 0, -1, 2, 5, 2),
-                PartPose.offset(3, 18, 11));
-        PartDefinition leftFoot = leftShin.addOrReplaceChild("foot",
-                CubeListBuilder.create().texOffs(68, 54).addBox(-2, 0, -4, 4, 1, 5),
-                PartPose.offset(0, 5, 0));
-        addHindClaws(leftFoot);
-
-        PartDefinition rightFore = root.addOrReplaceChild("right_fore_leg",
-                CubeListBuilder.create().texOffs(28, 54).addBox(-1, 0, -1, 2, 4, 2),
-                PartPose.offset(-4.8f, 8, -0.3f));
-        rightFore.addOrReplaceChild("claw",
-                CubeListBuilder.create().texOffs(86, 54).addBox(-0.5f, 3, -2, 1, 1, 2),
-                PartPose.ZERO);
-        PartDefinition leftFore = root.addOrReplaceChild("left_fore_leg",
-                CubeListBuilder.create().texOffs(38, 54).addBox(-1, 0, -1, 2, 4, 2),
-                PartPose.offset(4.8f, 8, -0.3f));
-        leftFore.addOrReplaceChild("claw",
-                CubeListBuilder.create().texOffs(86, 54).addBox(-0.5f, 3, -2, 1, 1, 2),
-                PartPose.ZERO);
+        // Rotate complete legs from the hip. Shins and broad three-clawed feet are children of thighs.
+        addLeg(body, "right", -3, 3);
+        addLeg(body, "left", 3, 3);
+        addForeleg(body, "right_foreleg", -3.5f);
+        addForeleg(body, "left_foreleg", 3.5f);
 
         return LayerDefinition.create(mesh, 128, 64);
     }
 
-    private static void addTooth(PartDefinition root, String name, float x, float y, float z) {
-        root.addOrReplaceChild(name,
-                CubeListBuilder.create().texOffs(108, 28).addBox(-0.28f, 0, -0.4f, 0.56f, 1.4f, 0.8f),
-                PartPose.offset(x, y, z));
+    private static void addLeg(PartDefinition body, String side, float x, float z) {
+        PartDefinition thigh = body.addOrReplaceChild(side + "_thigh",
+                CubeListBuilder.create().texOffs(0, 54).addBox(-1.5f, 0, -1.5f, 3, 6, 4),
+                PartPose.offset(x, 1, z));
+        PartDefinition shin = thigh.addOrReplaceChild(side + "_shin",
+                CubeListBuilder.create().texOffs(14, 54).addBox(-1, 0, -0.5f, 2, 6, 2),
+                PartPose.offset(0, 5, 1));
+        PartDefinition foot = shin.addOrReplaceChild("foot",
+                CubeListBuilder.create().texOffs(side.equals("right") ? 48 : 68, 54)
+                        .addBox(-2, 0, -4, 4, 1.5f, 5),
+                PartPose.offset(0, 5, 0));
+        for (int i = 0; i < 3; i++) {
+            foot.addOrReplaceChild("claw_" + i,
+                    CubeListBuilder.create().texOffs(86, 54).addBox(-0.35f, 0, -1.4f, 0.7f, 0.8f, 1.5f),
+                    PartPose.offset(-1.25f + i * 1.05f, 0.3f, -3.7f));
+        }
     }
 
-    private static void addHindClaws(PartDefinition foot) {
-        addHindClaw(foot, "inner_claw", -1.25f);
-        addHindClaw(foot, "middle_claw", -0.35f);
-        addHindClaw(foot, "outer_claw", 0.55f);
+    private static void addForeleg(PartDefinition body, String name, float x) {
+        body.addOrReplaceChild(name,
+                CubeListBuilder.create().texOffs(28, 54).addBox(-0.8f, 0, -0.8f, 1.6f, 4, 1.6f),
+                PartPose.offset(x, -1, -4));
     }
 
-    private static void addHindClaw(PartDefinition foot, String name, float x) {
-        foot.addOrReplaceChild(name,
-                CubeListBuilder.create().texOffs(86, 54).addBox(0, 0, -1.3f, 0.7f, 0.8f, 1.3f),
-                PartPose.offset(x, 0.2f, -3.8f));
+    private static void addTeeth(PartDefinition head) {
+        for (int i = 0; i < 4; i++) {
+            float z = -9.2f + i * 1.5f;
+            head.addOrReplaceChild("upper_tooth_" + i,
+                    CubeListBuilder.create().texOffs(108, 28).addBox(-0.25f, 0, -0.3f, 0.5f, 1.1f, 0.6f),
+                    PartPose.offset(i % 2 == 0 ? -1.5f : 1.1f, -1.7f, z));
+        }
+        for (int i = 0; i < 3; i++) {
+            head.addOrReplaceChild("lower_tooth_" + i,
+                    CubeListBuilder.create().texOffs(108, 28).addBox(-0.25f, -1, -0.3f, 0.5f, 1, 0.6f),
+                    PartPose.offset(i % 2 == 0 ? -1.3f : 0.9f, -0.5f, -8.8f + i * 1.8f));
+        }
     }
 
-    private static void addFrillBlade(PartDefinition root, String name, boolean left,
+    private static void addFrillBlade(PartDefinition neck, String name, boolean left,
                                       float y, float z, float rotation) {
-        root.addOrReplaceChild(name,
-                CubeListBuilder.create().texOffs(0, 40).addBox(left ? -7 : 0, -1, -2, 7, 2, 4),
-                PartPose.offsetAndRotation(0, y, z, 0, 0, rotation));
+        neck.addOrReplaceChild(name,
+                CubeListBuilder.create().texOffs(0, 40).addBox(left ? -8 : 0, -1, -1.5f, 8, 2, 3),
+                PartPose.offsetAndRotation(0, y, z, rotation, 0, 0));
     }
 
     public DiloModel(ModelPart root) {
         super(root);
-        this.rightHindThigh = root.getChild("right_hind_thigh");
-        this.leftHindThigh = root.getChild("left_hind_thigh");
-        this.rightHindShin = root.getChild("right_hind_shin");
-        this.leftHindShin = root.getChild("left_hind_shin");
-        this.rightForeLeg = root.getChild("right_fore_leg");
-        this.leftForeLeg = root.getChild("left_fore_leg");
-        this.tail = root.getChild("tail");
-        this.tailTip = this.tail.getChild("tail_middle").getChild("tail_tip");
+        this.body = root.getChild("body");
+        this.neck = this.body.getChild("neck");
+        this.tail = this.body.getChild("tail");
+        this.tailMiddle = this.tail.getChild("tail_middle");
+        this.rightThigh = this.body.getChild("right_thigh");
+        this.leftThigh = this.body.getChild("left_thigh");
+        this.rightShin = this.rightThigh.getChild("right_shin");
+        this.leftShin = this.leftThigh.getChild("left_shin");
+        this.rightForeleg = this.body.getChild("right_foreleg");
+        this.leftForeleg = this.body.getChild("left_foreleg");
     }
 
     @Override
     public void setupAnim(LivingEntityRenderState state) {
         super.setupAnim(state);
-        if (state.pose == Pose.SITTING) {
-            return;
-        }
+        if (state.pose == Pose.SITTING) return;
 
         float walk = state.walkAnimationPos * 0.6662f;
-        float stride = 1.2f * state.walkAnimationSpeed;
-        this.rightHindThigh.xRot = Mth.cos(walk) * stride;
-        this.leftHindThigh.xRot = Mth.cos(walk + Mth.PI) * stride;
-        this.rightHindShin.xRot = -Mth.cos(walk) * stride * 0.45f;
-        this.leftHindShin.xRot = -Mth.cos(walk + Mth.PI) * stride * 0.45f;
-        this.rightForeLeg.xRot = Mth.cos(walk + Mth.PI) * stride * 0.35f;
-        this.leftForeLeg.xRot = Mth.cos(walk) * stride * 0.35f;
-        this.tail.yRot = Mth.sin(state.ageInTicks * 0.08f) * 0.12f;
-        this.tailTip.yRot = -this.tail.yRot * 0.5f;
+        float amount = Mth.clamp(state.walkAnimationSpeed, 0, 1);
+        float stride = 0.75f * amount;
+        this.rightThigh.xRot = Mth.cos(walk) * stride;
+        this.leftThigh.xRot = Mth.cos(walk + Mth.PI) * stride;
+        this.rightShin.xRot = Math.max(0, -Mth.cos(walk)) * 0.55f * amount;
+        this.leftShin.xRot = Math.max(0, -Mth.cos(walk + Mth.PI)) * 0.55f * amount;
+        this.rightForeleg.xRot = Mth.cos(walk + Mth.PI) * 0.18f * amount;
+        this.leftForeleg.xRot = Mth.cos(walk) * 0.18f * amount;
+        this.body.xRot = Mth.sin(walk * 2) * 0.025f * amount;
+        this.body.yRot = 0;
+        this.neck.xRot = -0.06f + Mth.sin(state.ageInTicks * 0.045f) * 0.025f;
+        this.tail.yRot = Mth.sin(state.ageInTicks * 0.08f) * 0.1f;
+        this.tailMiddle.yRot = -this.tail.yRot * 0.6f;
     }
 }
