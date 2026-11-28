@@ -4,5 +4,15 @@
   "entity.mineark_mobs.dilo": "Dilophosaurus",
   "item.mineark_mobs.dilo_spawn_egg": "Dilophosaurus Spawn Egg",
   "block.mineark_mobs.dilo_egg": "Dilophosaurus Egg",
-  "item.mineark_mobs.dilo_egg": "Dilophosaurus Egg"
+  "item.mineark_mobs.dilo_egg": "Dilophosaurus Egg",
+  "entity.mineark_mobs.meganeura": "Meganeura",
+  "item.mineark_mobs.meganeura_spawn_egg": "Meganeura Spawn Egg",
+  "entity.mineark_mobs.parasaurolophus": "Parasaurolophus",
+  "item.mineark_mobs.parasaurolophus_spawn_egg": "Parasaurolophus Spawn Egg",
+  "block.mineark_mobs.parasaurolophus_egg": "Parasaurolophus Egg",
+  "item.mineark_mobs.parasaurolophus_egg": "Parasaurolophus Egg",
+  "entity.mineark_mobs.pteranodon": "Pteranodon",
+  "item.mineark_mobs.pteranodon_spawn_egg": "Pteranodon Spawn Egg",
+  "block.mineark_mobs.pteranodon_egg": "Pteranodon Egg",
+  "item.mineark_mobs.pteranodon_egg": "Pteranodon Egg"
 }

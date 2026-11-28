@@ -34,6 +34,16 @@ public final class MobsMod implements ModInitializer {
     public static Item DILO_SPAWN_EGG;
     public static Block DILO_EGG_BLOCK;
     public static Item DILO_EGG_ITEM;
+    public static EntityType<MeganeuraEntity> MEGANEURA;
+    public static Item MEGANEURA_SPAWN_EGG;
+    public static EntityType<ParasaurolophusEntity> PARASAUROLOPHUS;
+    public static Item PARASAUROLOPHUS_SPAWN_EGG;
+    public static Block PARASAUROLOPHUS_EGG_BLOCK;
+    public static Item PARASAUROLOPHUS_EGG_ITEM;
+    public static EntityType<PteranodonEntity> PTERANODON;
+    public static Item PTERANODON_SPAWN_EGG;
+    public static Block PTERANODON_EGG_BLOCK;
+    public static Item PTERANODON_EGG_ITEM;
 
     @Override
     public void onInitialize() {
@@ -57,6 +67,22 @@ public final class MobsMod implements ModInitializer {
                         .build(diloKey)
         );
 
+        ResourceKey<EntityType<?>> meganeuraKey = ResourceKey.create(Registries.ENTITY_TYPE,
+                Identifier.fromNamespaceAndPath(MOD_ID, "meganeura"));
+        MEGANEURA = Registry.register(BuiltInRegistries.ENTITY_TYPE, meganeuraKey,
+                EntityType.Builder.of(MeganeuraEntity::new, MobCategory.MONSTER)
+                        .sized(0.7f, 0.55f).clientTrackingRange(8).build(meganeuraKey));
+        ResourceKey<EntityType<?>> parasaurKey = ResourceKey.create(Registries.ENTITY_TYPE,
+                Identifier.fromNamespaceAndPath(MOD_ID, "parasaurolophus"));
+        PARASAUROLOPHUS = Registry.register(BuiltInRegistries.ENTITY_TYPE, parasaurKey,
+                EntityType.Builder.of(ParasaurolophusEntity::new, MobCategory.CREATURE)
+                        .sized(1.5f, 4.0f).clientTrackingRange(10).build(parasaurKey));
+        ResourceKey<EntityType<?>> pteranodonKey = ResourceKey.create(Registries.ENTITY_TYPE,
+                Identifier.fromNamespaceAndPath(MOD_ID, "pteranodon"));
+        PTERANODON = Registry.register(BuiltInRegistries.ENTITY_TYPE, pteranodonKey,
+                EntityType.Builder.of(PteranodonEntity::new, MobCategory.CREATURE)
+                        .sized(1.4f, 2.5f).clientTrackingRange(10).build(pteranodonKey));
+
         Identifier spitId = Identifier.fromNamespaceAndPath(MOD_ID, "dilo_spit");
         ResourceKey<EntityType<?>> spitKey = ResourceKey.create(Registries.ENTITY_TYPE, spitId);
         DILO_SPIT = Registry.register(
@@ -76,6 +102,9 @@ public final class MobsMod implements ModInitializer {
                 diloEggBlockKey,
                 new DiloEggBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.TURTLE_EGG).setId(diloEggBlockKey))
         );
+
+        PARASAUROLOPHUS_EGG_BLOCK = registerEggBlock("parasaurolophus_egg", () -> PARASAUROLOPHUS);
+        PTERANODON_EGG_BLOCK = registerEggBlock("pteranodon_egg", () -> PTERANODON);
 
         Identifier eggId = Identifier.fromNamespaceAndPath(MOD_ID, "dodo_spawn_egg");
         ResourceKey<Item> eggKey = ResourceKey.create(Registries.ITEM, eggId);
@@ -100,9 +129,17 @@ public final class MobsMod implements ModInitializer {
                 diloSpawnEggKey,
                 new SpawnEggItem(new Item.Properties().setId(diloSpawnEggKey).spawnEgg(DILO))
         );
+        MEGANEURA_SPAWN_EGG = registerSpawnEgg("meganeura_spawn_egg", MEGANEURA);
+        PARASAUROLOPHUS_SPAWN_EGG = registerSpawnEgg("parasaurolophus_spawn_egg", PARASAUROLOPHUS);
+        PTERANODON_SPAWN_EGG = registerSpawnEgg("pteranodon_spawn_egg", PTERANODON);
+        PARASAUROLOPHUS_EGG_ITEM = registerBlockItem("parasaurolophus_egg", PARASAUROLOPHUS_EGG_BLOCK);
+        PTERANODON_EGG_ITEM = registerBlockItem("pteranodon_egg", PTERANODON_EGG_BLOCK);
 
         FabricDefaultAttributeRegistry.register(DODO, Chicken.createAttributes());
         FabricDefaultAttributeRegistry.register(DILO, DilophosaurusEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(MEGANEURA, MeganeuraEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(PARASAUROLOPHUS, ParasaurolophusEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(PTERANODON, PteranodonEntity.createAttributes());
         SpawnPlacements.register(
                 DODO,
                 SpawnPlacementTypes.ON_GROUND,
@@ -117,6 +154,12 @@ public final class MobsMod implements ModInitializer {
                 2,
                 4
         );
+        SpawnPlacements.register(MEGANEURA, SpawnPlacementTypes.NO_RESTRICTIONS,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Animal::checkAnimalSpawnRules);
+        SpawnPlacements.register(PARASAUROLOPHUS, SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Animal::checkAnimalSpawnRules);
+        SpawnPlacements.register(PTERANODON, SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Animal::checkAnimalSpawnRules);
         SpawnPlacements.register(
                 DILO,
                 SpawnPlacementTypes.ON_GROUND,
@@ -131,13 +174,44 @@ public final class MobsMod implements ModInitializer {
                 1,
                 1
         );
+        BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), MobCategory.MONSTER, MEGANEURA, 3, 1, 2);
+        BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), MobCategory.CREATURE, PARASAUROLOPHUS, 4, 1, 3);
+        BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), MobCategory.CREATURE, PTERANODON, 2, 1, 2);
 
         CreativeModeTabEvents.modifyOutputEvent(net.minecraft.world.item.CreativeModeTabs.SPAWN_EGGS)
                 .register(output -> {
                     output.accept(DODO_SPAWN_EGG);
                     output.accept(DILO_SPAWN_EGG);
+                    output.accept(MEGANEURA_SPAWN_EGG);
+                    output.accept(PARASAUROLOPHUS_SPAWN_EGG);
+                    output.accept(PTERANODON_SPAWN_EGG);
                 });
         CreativeModeTabEvents.modifyOutputEvent(net.minecraft.world.item.CreativeModeTabs.NATURAL_BLOCKS)
-                .register(output -> output.accept(DILO_EGG_ITEM));
+                .register(output -> {
+                    output.accept(DILO_EGG_ITEM);
+                    output.accept(PARASAUROLOPHUS_EGG_ITEM);
+                    output.accept(PTERANODON_EGG_ITEM);
+                });
+    }
+
+    private static Block registerEggBlock(String name,
+            java.util.function.Supplier<EntityType<? extends net.minecraft.world.entity.Mob>> hatchling) {
+        Identifier id = Identifier.fromNamespaceAndPath(MOD_ID, name);
+        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, id);
+        return Registry.register(BuiltInRegistries.BLOCK, key,
+                new HatchableEggBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.TURTLE_EGG).setId(key), hatchling));
+    }
+
+    private static Item registerSpawnEgg(String name, EntityType<?> type) {
+        Identifier id = Identifier.fromNamespaceAndPath(MOD_ID, name);
+        ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id);
+        return Registry.register(BuiltInRegistries.ITEM, key,
+                new SpawnEggItem(new Item.Properties().setId(key).spawnEgg(type)));
+    }
+
+    private static Item registerBlockItem(String name, Block block) {
+        Identifier id = Identifier.fromNamespaceAndPath(MOD_ID, name);
+        ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id);
+        return Registry.register(BuiltInRegistries.ITEM, key, new BlockItem(block, new Item.Properties().setId(key)));
     }
 }

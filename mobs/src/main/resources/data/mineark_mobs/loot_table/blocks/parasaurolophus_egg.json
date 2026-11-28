@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": "minecraft:tool/can_silk_touch",
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mineark_mobs:parasaurolophus_egg"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "mineark_mobs:blocks/parasaurolophus_egg"
+}
