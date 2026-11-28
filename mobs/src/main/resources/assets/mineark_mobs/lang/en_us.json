@@ -1,4 +1,8 @@
 {
   "entity.mineark_mobs.dodo": "Dodo",
-  "item.mineark_mobs.dodo_spawn_egg": "Dodo Spawn Egg"
+  "item.mineark_mobs.dodo_spawn_egg": "Dodo Spawn Egg",
+  "entity.mineark_mobs.dilo": "Dilophosaurus",
+  "item.mineark_mobs.dilo_spawn_egg": "Dilophosaurus Spawn Egg",
+  "block.mineark_mobs.dilo_egg": "Dilophosaurus Egg",
+  "item.mineark_mobs.dilo_egg": "Dilophosaurus Egg"
 }

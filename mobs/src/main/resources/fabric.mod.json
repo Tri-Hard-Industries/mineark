@@ -3,7 +3,7 @@
   "id": "mineark_mobs",
   "version": "${version}",
   "name": "MineArk Mobs",
-  "description": "Adds a Dodo mob.",
+  "description": "Adds the chicken-like Dodo and a prototype Dilophosaurus.",
   "environment": "*",
   "entrypoints": {
     "main": [
