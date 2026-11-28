@@ -180,12 +180,13 @@ public final class DiloModel extends EntityModel<LivingEntityRenderState> {
                                       float width, float height, float depth, boolean outer) {
         final float scale = 0.6f;
         final float centerY = -4.5f;
+        final float centerZ = 1.5f;
         float scaledWidth = width * scale;
         float scaledHeight = height * scale;
         float scaledDepth = depth * scale;
         float scaledX = x * scale;
         float scaledY = centerY + (y - centerY) * scale;
-        float scaledZ = z * scale;
+        float scaledZ = centerZ + (z - centerZ) * scale;
         neck.addOrReplaceChild(name,
                 CubeListBuilder.create().texOffs(outer ? 24 : 0, 34)
                         .addBox(scaledX, -scaledHeight / 2, -scaledDepth / 2,
