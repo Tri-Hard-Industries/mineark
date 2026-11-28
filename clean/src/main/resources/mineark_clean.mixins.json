@@ -11,7 +11,10 @@
     "EntityPortalTeleportMixin",
     "BlockItemMixin",
     "SpawnEggItemMixin",
-    "LevelChunkSectionMixin"
+    "LevelChunkSectionMixin",
+    "EntityTypeMixin",
+    "PersistentEntitySectionManagerMixin",
+    "ServerAdvancementManagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
