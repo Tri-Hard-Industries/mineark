@@ -123,7 +123,7 @@ public final class ForbiddenVanillaContent {
                 || path.equals("turtle_helmet") || path.equals("turtle_shell")
                 || path.equals("resin_clump") || path.startsWith("resin_brick")
                 || path.equals("resin_bricks") || path.equals("chiseled_resin_bricks")
-                || path.startsWith("copper_golem") || path.startsWith("copper_golem_statue");
+                || path.startsWith("copper_golem") || path.contains("copper_golem_statue");
     }
 
     private static boolean isMobHeadOrSkull(String path) {
