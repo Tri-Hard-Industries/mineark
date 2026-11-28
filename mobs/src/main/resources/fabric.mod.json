@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "mineark_mobs",
+  "version": "${version}",
+  "name": "MineArk Mobs",
+  "description": "Adds a defensive, grazing Triceratops.",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "industries.trihard.mineark.mobs.MobsMod"
+    ],
+    "client": [
+      "industries.trihard.mineark.mobs.MobsClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
