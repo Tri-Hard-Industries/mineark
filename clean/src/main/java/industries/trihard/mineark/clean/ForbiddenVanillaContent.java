@@ -52,6 +52,7 @@ public final class ForbiddenVanillaContent {
         }
 
         Set<Block> blocks = new HashSet<>();
+        blocks.addAll(Blocks.COPPER_GOLEM_STATUE.asList());
         for (Block block : BuiltInRegistries.BLOCK) {
             if (isDisabledBlockPath(BuiltInRegistries.BLOCK.getKey(block).getNamespace(),
                     BuiltInRegistries.BLOCK.getKey(block).getPath())) {
@@ -77,6 +78,10 @@ public final class ForbiddenVanillaContent {
     public static boolean isDisabledBlock(Block block) {
         if (initialized) {
             return disabledBlocks.contains(block);
+        }
+
+        if (Blocks.COPPER_GOLEM_STATUE.asList().contains(block)) {
+            return true;
         }
 
         var id = BuiltInRegistries.BLOCK.getKey(block);
