@@ -41,15 +41,30 @@ public final class DiloModel extends EntityModel<LivingEntityRenderState> {
                 CubeListBuilder.create().texOffs(0, 40).addBox(-4, -2, 5, 8, 4, 6),
                 PartPose.ZERO);
 
+        // Low, broken dorsal ridges give the back a sharper silhouette and echo the reference's
+        // layered plates. They follow the spine from the shoulders to the base of the tail.
+        addDorsalPlate(body, "spine_front", -4.5f, -2.4f, 0.45f, 4.5f, 0.8f, 3.2f);
+        addDorsalPlate(body, "spine_mid", 0, -2.45f, -0.12f, 4.0f, 0.75f, 3.5f);
+        addDorsalPlate(body, "spine_rear", 4.2f, -2.35f, -0.4f, 3.5f, 0.7f, 3.0f);
+
         // Neck pivots at the shoulder and carries every head piece as a connected hierarchy.
         PartDefinition neck = body.addOrReplaceChild("neck",
                 CubeListBuilder.create().texOffs(60, 0).addBox(-2.5f, -8, -2, 5, 9, 5),
-                PartPose.offset(0, -1, -5));
+                PartPose.offsetAndRotation(0, -1, -5, 0.22f, 0, 0));
         PartDefinition head = neck.addOrReplaceChild("head",
-                CubeListBuilder.create().texOffs(90, 0).addBox(-2.5f, -4, -5, 5, 4, 8),
+                CubeListBuilder.create().texOffs(90, 0).addBox(-2.7f, -4, -5, 5.4f, 4, 8),
                 PartPose.offset(0, -7, -1));
+        head.addOrReplaceChild("cheek_left",
+                CubeListBuilder.create().texOffs(90, 0).addBox(-2.8f, -2.8f, -3.6f, 1.2f, 2.4f, 2.8f),
+                PartPose.ZERO);
+        head.addOrReplaceChild("cheek_right",
+                CubeListBuilder.create().texOffs(90, 0).addBox(1.6f, -2.8f, -3.6f, 1.2f, 2.4f, 2.8f),
+                PartPose.ZERO);
         head.addOrReplaceChild("snout",
-                CubeListBuilder.create().texOffs(0, 28).addBox(-2, -3, -10, 4, 2, 6),
+                CubeListBuilder.create().texOffs(0, 28).addBox(-1.8f, -3, -10, 3.6f, 2, 6),
+                PartPose.ZERO);
+        head.addOrReplaceChild("snout_bridge",
+                CubeListBuilder.create().texOffs(48, 28).addBox(-1.45f, -3.2f, -7.6f, 2.9f, 1.5f, 3),
                 PartPose.ZERO);
         head.addOrReplaceChild("lower_jaw",
                 CubeListBuilder.create().texOffs(24, 28).addBox(-1.8f, -0.8f, -9.5f, 3.6f, 1.2f, 6),
@@ -86,6 +101,7 @@ public final class DiloModel extends EntityModel<LivingEntityRenderState> {
         PartDefinition tail = body.addOrReplaceChild("tail",
                 CubeListBuilder.create().texOffs(60, 20).addBox(-2, -1, 0, 4, 3, 7),
                 PartPose.offset(0, 0, 10));
+        addDorsalPlate(tail, "tail_ridge_base", 2, -0.4f, 1.8f, 3.2f, 0.8f, 2.3f);
         PartDefinition tailMiddle = tail.addOrReplaceChild("tail_middle",
                 CubeListBuilder.create().texOffs(82, 20).addBox(-1.5f, -0.8f, 0, 3, 2, 8),
                 PartPose.offset(0, 0, 6));
@@ -124,6 +140,14 @@ public final class DiloModel extends EntityModel<LivingEntityRenderState> {
         body.addOrReplaceChild(name,
                 CubeListBuilder.create().texOffs(28, 54).addBox(-0.8f, 0, -0.8f, 1.6f, 4, 1.6f),
                 PartPose.offset(x, -1, -4));
+    }
+
+    private static void addDorsalPlate(PartDefinition parent, String name, float z, float y,
+                                       float depth, float width, float height, float length) {
+        parent.addOrReplaceChild(name,
+                CubeListBuilder.create().texOffs(0, 40)
+                        .addBox(-width / 2, -height, 0, width, height, length),
+                PartPose.offset(0, y, z + depth));
     }
 
     private static void addTeeth(PartDefinition head) {
@@ -177,7 +201,7 @@ public final class DiloModel extends EntityModel<LivingEntityRenderState> {
         this.leftForeleg.xRot = Mth.cos(walk) * 0.18f * amount;
         this.body.xRot = Mth.sin(walk * 2) * 0.025f * amount;
         this.body.yRot = 0;
-        this.neck.xRot = -0.06f + Mth.sin(state.ageInTicks * 0.045f) * 0.025f;
+        this.neck.xRot = 0.22f + Mth.sin(state.ageInTicks * 0.045f) * 0.025f;
         this.tail.yRot = Mth.sin(state.ageInTicks * 0.08f) * 0.1f;
         this.tailMiddle.yRot = -this.tail.yRot * 0.6f;
     }
