@@ -103,6 +103,7 @@ public final class ForbiddenVanillaContent {
                 && (hasDimensionMarker(path)
                 || isMobBlockPath(path)
                 || isMobHeadOrSkull(path)
+                || isAdditionalForbiddenPath(path)
                 || MOB_ITEM_MARKERS.contains(path)
                 || path.endsWith("_spawn_egg")
                 || path.endsWith("_harness")
@@ -115,6 +116,14 @@ public final class ForbiddenVanillaContent {
         return path.equals("axolotl_bucket") || path.equals("cod_bucket")
                 || path.equals("pufferfish_bucket") || path.equals("salmon_bucket")
                 || path.equals("tadpole_bucket") || path.equals("tropical_fish_bucket");
+    }
+
+    private static boolean isAdditionalForbiddenPath(String path) {
+        return path.equals("heavy_core") || path.equals("vault")
+                || path.equals("turtle_helmet") || path.equals("turtle_shell")
+                || path.equals("resin_clump") || path.startsWith("resin_brick")
+                || path.equals("resin_bricks") || path.equals("chiseled_resin_bricks")
+                || path.startsWith("copper_golem");
     }
 
     private static boolean isMobHeadOrSkull(String path) {
@@ -166,6 +175,7 @@ public final class ForbiddenVanillaContent {
 
     private static boolean isMobBlockPath(String path) {
         return MOB_BLOCKS.contains(path)
+                || isAdditionalForbiddenPath(path)
                 || path.startsWith("infested_")
                 || path.endsWith("_spawner")
                 || path.endsWith("_egg");
