@@ -53,7 +53,7 @@ public final class MobsMod implements ModInitializer {
                 BuiltInRegistries.ENTITY_TYPE,
                 diloKey,
                 EntityType.Builder.of(DilophosaurusEntity::new, MobCategory.CREATURE)
-                        .sized(0.95f, 1.25f)
+                        .sized(0.95f, 2.30f)
                         .build(diloKey)
         );
 

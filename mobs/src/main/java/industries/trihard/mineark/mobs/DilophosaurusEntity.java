@@ -42,8 +42,8 @@ public final class DilophosaurusEntity extends Wolf implements RangedAttackMob {
     @Override
     public EntityDimensions getDefaultDimensions(Pose pose) {
         return isBaby()
-                ? EntityDimensions.scalable(0.52f, 0.69f)
-                : EntityDimensions.scalable(0.95f, 1.25f);
+                ? EntityDimensions.scalable(0.52f, 1.27f)
+                : EntityDimensions.scalable(0.95f, 2.30f);
     }
 
     @Override
