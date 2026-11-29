@@ -16,6 +16,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Villager.class)
 public abstract class VillagerMixin {
+    @org.spongepowered.asm.mixin.Unique
+    private boolean nitwitOnly$lockedAsNitwit;
+
     @Inject(method = "finalizeSpawn", at = @At("RETURN"))
     private void nitwitOnly$setNaturalSpawnsToNitwit(
             ServerLevelAccessor level,
@@ -23,7 +26,9 @@ public abstract class VillagerMixin {
             EntitySpawnReason spawnReason,
             SpawnGroupData spawnData,
             CallbackInfoReturnable<SpawnGroupData> callback) {
-        if (spawnReason == EntitySpawnReason.NATURAL) {
+        if (spawnReason == EntitySpawnReason.NATURAL
+                || spawnReason == EntitySpawnReason.STRUCTURE
+                || spawnReason == EntitySpawnReason.CHUNK_GENERATION) {
             setNitwitProfession(level);
         }
     }
@@ -40,6 +45,18 @@ public abstract class VillagerMixin {
         }
     }
 
+    @org.spongepowered.asm.mixin.injection.ModifyVariable(
+            method = "setVillagerData",
+            at = @At("HEAD"),
+            argsOnly = true)
+    private VillagerData nitwitOnly$preventProfessionChanges(VillagerData data) {
+        if (nitwitOnly$lockedAsNitwit) {
+            return data.withProfession(
+                    ((Villager) (Object) this).level().registryAccess(), VillagerProfession.NITWIT);
+        }
+        return data;
+    }
+
     @Inject(method = "getBreedOffspring", at = @At("RETURN"))
     private void nitwitOnly$setBredVillagerToNitwit(
             ServerLevel level,
@@ -54,8 +71,10 @@ public abstract class VillagerMixin {
 
     private void setNitwitProfession(ServerLevelAccessor level) {
         Villager villager = (Villager) (Object) this;
+        nitwitOnly$lockedAsNitwit = true;
         VillagerData data = villager.getVillagerData();
         villager.setVillagerData(data.withProfession(
                 level.registryAccess(), VillagerProfession.NITWIT));
     }
+
 }

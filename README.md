@@ -1,6 +1,6 @@
 # Nitwit Only
 
-A small server-side Fabric mod for Minecraft 26.3. Naturally spawned villagers and villagers born through breeding become green-robed nitwits. Their biome-specific villager type is preserved, and the nitwit profession controls the green clothing.
+A small server-side Fabric mod for Minecraft 26.3. Naturally spawned villagers and villagers born through breeding become green-robed nitwits. They cannot acquire another profession from a job site, so workstations do not make them employable. Their biome-specific villager type is preserved.
 
 The mod does not rewrite existing villagers, change professions on villagers created by spawn eggs, commands, spawners, conversions, or other spawn reasons, or alter villager trading, breeding conditions, structures, or other game rules.
 
