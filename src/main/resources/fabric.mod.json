@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "nitwit_only",
+  "version": "${version}",
+  "name": "Nitwit Only",
+  "description": "Naturally spawned and bred villagers are nitwits.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.mineark.nitwit.NitwitOnlyMod"]
+  },
+  "mixins": ["nitwit_only.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
