@@ -11,7 +11,9 @@ The mod does not rewrite existing villagers, change professions on villagers cre
 - Fabric API for Minecraft 26.3
 - Java 25 or newer to run Minecraft and build the mod
 
-Install `build/libs/nitwit-only-1.0.0.jar` in the Fabric `mods` folder alongside Fabric API.
+## Download
+
+[Download Nitwit Only for Minecraft 26.3](build/libs/nitwit-only-1.0.0.jar) and place the JAR in the Fabric `mods` folder alongside Fabric API.
 
 ## Build
 
