@@ -17,29 +17,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Villager.class)
 public abstract class VillagerMixin {
     @Inject(method = "finalizeSpawn", at = @At("RETURN"))
-    private void nitwitOnly$setNaturalSpawnsToNitwit(
+    private void nitwitOnly$setEverySpawnToNitwit(
             ServerLevelAccessor level,
             DifficultyInstance difficulty,
             EntitySpawnReason spawnReason,
             SpawnGroupData spawnData,
             CallbackInfoReturnable<SpawnGroupData> callback) {
-        if (spawnReason == EntitySpawnReason.NATURAL
-                || spawnReason == EntitySpawnReason.STRUCTURE
-                || spawnReason == EntitySpawnReason.CHUNK_GENERATION) {
-            setNitwitProfession(level);
-        }
-    }
-
-    @Inject(method = "finalizeSpawn", at = @At("HEAD"))
-    private void nitwitOnly$setBredSpawnToNitwit(
-            ServerLevelAccessor level,
-            DifficultyInstance difficulty,
-            EntitySpawnReason spawnReason,
-            SpawnGroupData spawnData,
-            CallbackInfoReturnable<SpawnGroupData> callback) {
-        if (spawnReason == EntitySpawnReason.BREEDING) {
-            setNitwitProfession(level);
-        }
+        setNitwitProfession(level);
     }
 
     @org.spongepowered.asm.mixin.injection.ModifyVariable(
