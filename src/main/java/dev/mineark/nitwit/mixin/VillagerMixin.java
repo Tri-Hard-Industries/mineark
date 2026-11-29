@@ -1,15 +1,14 @@
 package dev.mineark.nitwit.mixin;
 
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerData;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.DifficultyInstance;
-import net.minecraft.server.level.ServerLevel;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -25,7 +24,19 @@ public abstract class VillagerMixin {
             SpawnGroupData spawnData,
             CallbackInfoReturnable<SpawnGroupData> callback) {
         if (spawnReason == EntitySpawnReason.NATURAL) {
-            setNitwitProfession();
+            setNitwitProfession(level);
+        }
+    }
+
+    @Inject(method = "finalizeSpawn", at = @At("HEAD"))
+    private void nitwitOnly$setBredSpawnToNitwit(
+            ServerLevelAccessor level,
+            DifficultyInstance difficulty,
+            EntitySpawnReason spawnReason,
+            SpawnGroupData spawnData,
+            CallbackInfoReturnable<SpawnGroupData> callback) {
+        if (spawnReason == EntitySpawnReason.BREEDING) {
+            setNitwitProfession(level);
         }
     }
 
@@ -41,10 +52,10 @@ public abstract class VillagerMixin {
         }
     }
 
-    private void setNitwitProfession() {
+    private void setNitwitProfession(ServerLevelAccessor level) {
         Villager villager = (Villager) (Object) this;
         VillagerData data = villager.getVillagerData();
         villager.setVillagerData(data.withProfession(
-                villager.level().registryAccess(), VillagerProfession.NITWIT));
+                level.registryAccess(), VillagerProfession.NITWIT));
     }
 }
