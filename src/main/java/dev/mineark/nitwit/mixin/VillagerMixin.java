@@ -3,6 +3,7 @@ package dev.mineark.nitwit.mixin;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerData;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
@@ -24,27 +25,26 @@ public abstract class VillagerMixin {
             SpawnGroupData spawnData,
             CallbackInfoReturnable<SpawnGroupData> callback) {
         if (spawnReason == EntitySpawnReason.NATURAL) {
-            setNitwitData();
+            setNitwitProfession();
         }
     }
 
     @Inject(method = "getBreedOffspring", at = @At("RETURN"))
     private void nitwitOnly$setBredVillagerToNitwit(
             ServerLevel level,
-            net.minecraft.world.entity.AgeableMob partner,
+            AgeableMob partner,
             CallbackInfoReturnable<Villager> callback) {
         Villager child = callback.getReturnValue();
         if (child != null) {
-            VillagerData childData = child.getVillagerData();
-            child.setVillagerData(childData.withProfession(
-                    BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.NITWIT)));
+            child.setVillagerData(child.getVillagerData().withProfession(
+                    level.registryAccess(), VillagerProfession.NITWIT));
         }
     }
 
-    private void setNitwitData() {
+    private void setNitwitProfession() {
         Villager villager = (Villager) (Object) this;
         VillagerData data = villager.getVillagerData();
         villager.setVillagerData(data.withProfession(
-                BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.NITWIT)));
+                villager.level().registryAccess(), VillagerProfession.NITWIT));
     }
 }
