@@ -1,6 +1,6 @@
 # Nitwit Only
 
-A small server-side Fabric mod for Minecraft 26.3. Every newly spawned villager becomes a green-robed nitwit, including villagers spawned by structures, spawn eggs, commands, spawners, and breeding. Babies remain babies and keep vanilla growth behavior. Nitwits cannot acquire another profession from a job site, so workstations do not make them employable. Their biome-specific villager type is preserved.
+A small server-side Fabric mod for Minecraft 26.3. Every newly spawned villager becomes a green-robed nitwit, including villagers spawned by structures, spawn eggs, commands, spawners, and breeding. Bred babies receive the nitwit profession after vanilla sets their baby age, and keep normal baby growth behavior. Nitwits cannot acquire another profession from a job site, so workstations do not make them employable. Their biome-specific villager type is preserved.
 
 The mod does not rewrite existing villagers already saved in a world or alter villager trading, breeding conditions, structures, or other game rules.
 
