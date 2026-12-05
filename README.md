@@ -13,7 +13,7 @@ Trading is disabled for all villagers, including villagers already saved in a wo
 
 ## Download
 
-The checked-in JAR predates the trading fix. Build the current source as described below and place the newly built JAR in the Fabric `mods` folder alongside Fabric API.
+[Download Nitwit Only for Minecraft 26.3](nitwit-only-1.0.0.jar) and place the JAR in the Fabric `mods` folder alongside Fabric API.
 
 ## Build
 
