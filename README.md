@@ -2,7 +2,7 @@
 
 A small server-side Fabric mod for Minecraft 26.3. Every newly spawned villager becomes a green-robed nitwit, including villagers spawned by structures, spawn eggs, commands, spawners, and breeding. Bred babies receive the nitwit profession after vanilla sets their baby age, and keep normal baby growth behavior. Nitwits cannot acquire another profession from a job site, so workstations do not make them employable. Their biome-specific villager type is preserved.
 
-The mod does not rewrite existing villagers already saved in a world or alter villager trading, breeding conditions, structures, or other game rules.
+Trading is disabled for all villagers, including villagers already saved in a world. Existing professions and offers are preserved. Wandering traders, breeding conditions, structures, and other game rules are unchanged.
 
 ## Requirements
 
@@ -13,7 +13,7 @@ The mod does not rewrite existing villagers already saved in a world or alter vi
 
 ## Download
 
-[Download Nitwit Only for Minecraft 26.3](build/libs/nitwit-only-1.0.0.jar) and place the JAR in the Fabric `mods` folder alongside Fabric API.
+The checked-in JAR predates the trading fix. Build the current source as described below and place the newly built JAR in the Fabric `mods` folder alongside Fabric API.
 
 ## Build
 

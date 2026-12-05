@@ -3,7 +3,7 @@
   "id": "nitwit_only",
   "version": "${version}",
   "name": "Nitwit Only",
-  "description": "Naturally spawned and bred villagers are nitwits.",
+  "description": "Naturally spawned and bred villagers are nitwits. All villager trading is disabled.",
   "environment": "*",
   "entrypoints": {
     "main": ["dev.mineark.nitwit.NitwitOnlyMod"]
